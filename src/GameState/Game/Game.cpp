@@ -13,14 +13,14 @@ Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
            std::function<void()> onExitGame, std::function<void()> onPlayerDeath,
            std::function<void()> onGameEnd)
     : m_view(window, m_map.GetView(), m_player),
-      m_collisionHandler(m_player, m_enemies, m_map, m_view),
-      m_currentRoom(m_map.GetRoom()), m_onContinueGame(std::move(onContinueGame)),
-      m_onExitGame(std::move(onExitGame)), m_onPlayerDeath(std::move(onPlayerDeath)),
-      m_onGameEnd(std::move(onGameEnd))
+      m_collisionHandler(m_player, m_enemies, m_map, m_view), m_currentRoom(m_map.GetRoom()),
+      m_onContinueGame(std::move(onContinueGame)), m_onExitGame(std::move(onExitGame)),
+      m_onPlayerDeath(std::move(onPlayerDeath)), m_onGameEnd(std::move(onGameEnd))
 {
     SpawnEnemiesForCurrentRoom();
 
-    if (m_music.openFromFile("../assets/ost/Night Theme.mp3")) {
+    if (m_music.openFromFile("../assets/ost/Night Theme.mp3"))
+    {
         m_music.setLooping(true);
         m_music.play();
     }
@@ -32,9 +32,8 @@ void Game::SpawnEnemiesForCurrentRoom()
 
     for (const auto &spawn : m_map.GetEnemySpawns())
     {
-        const sf::Vector2f worldPos{
-            (spawn.spawnTile.x + 0.5f) * TILE_SIZE,
-            (spawn.spawnTile.y + 0.5f) * TILE_SIZE};
+        const sf::Vector2f worldPos{(spawn.spawnTile.x + 0.5f) * TILE_SIZE,
+                                    (spawn.spawnTile.y + 0.5f) * TILE_SIZE};
 
         if (auto enemy = EnemyFactory::Create(spawn.type, worldPos, spawn.zoneTiles,
                                               m_onPlayerDeath, m_view.GetWindow().getSize()))
@@ -113,13 +112,14 @@ void Game::Update(const float deltaTime)
         return;
     }
 
-    m_view.UpdateCamera(m_player.GetPosition());
+    m_view.UpdateCamera(m_player.GetPosition(), m_map);
 }
 
 void Game::Draw()
 {
     m_view.DrawObjects();
-    m_view.DrawEnemies(m_enemies);
+    m_view.DrawFogAndEntities(m_player, m_enemies);
+    m_view.DrawHud();                               
 
     if (m_isAppPaused)
     {

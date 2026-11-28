@@ -82,3 +82,8 @@ constexpr auto JUMPSCARE_FRAME_SIZE = sf::Vector2i(468, 264);
 constexpr int JUMPSCARE_FRAMES = 14508 / JUMPSCARE_FRAME_SIZE.x;
 constexpr int JUMPSCARE_FPS = 24;
 constexpr float JUMPSCARE_FRAME_DURATION = 1.0 / JUMPSCARE_FPS;
+
+constexpr float FOG_VISION_RADIUS = 180;                                // Радиус полной видимости вокруг игрока
+constexpr float FOG_TRASPARENT_RADIUS = 45;                              // Ширина мягкого перехода на границе круга
+constexpr auto FOG_COLOR = sf::Color(45, 45, 55, 255); // Цвет затемнённых текстур карты
+constexpr int FOG_CIRCLE_SEGMENTS = 64;                                     // Детализация круга/полигона света

@@ -12,9 +12,9 @@
 
 constexpr auto FONT_PATH = "../assets/ttf/Jura-Bold.ttf";
 
-View::View(sf::RenderWindow &window, MapView &map_view, Player &player)
+View::View(sf::RenderWindow& window, MapView& mapView, Player& player)
     : m_pauseText(m_pauseFont), m_continueText(m_pauseFont), m_exitText(m_pauseFont),
-      m_hud(player, window.getSize()), m_window(window),
+      m_hud(player, window.getSize()), m_fogOfWar(m_window.getSize(), FOG_VISION_RADIUS, FOG_TRASPARENT_RADIUS), m_window(window),
       m_camera(window.getSize().x, window.getSize().y,
                sf::Vector2f(MAIN_ROOM_WIDTH * TILE_SIZE, MAIN_ROOM_HEIGHT * TILE_SIZE))
 {
@@ -24,8 +24,7 @@ View::View(sf::RenderWindow &window, MapView &map_view, Player &player)
         return;
     }
 
-    m_objects.push_back(&map_view);
-    m_objects.push_back(&player.GetView());
+    m_objects.push_back(&mapView);
 
     InitPauseText(m_pauseText, PAUSE_TEXT, PAUSE_TEXT_OFFSET_RATIO);
     InitPauseText(m_continueText, CONTINUE_TEXT, CONTINUE_TEXT_OFFSET_RATIO);
@@ -122,16 +121,29 @@ bool View::IsContinueClicked(const sf::Event &event) const
     return m_continueText.getGlobalBounds().contains(position);
 }
 
-void View::DrawEnemies(const std::vector<std::unique_ptr<Enemy>> &enemies)
+void View::DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies)
 {
+    m_fogOfWar.Draw(m_window);
+
     m_window.setView(m_camera.GetView());
 
     for (const auto &enemy : enemies)
     {
-        enemy->GetView().Draw(m_window);
+        const float visibility = m_fogOfWar.GetVisibilityFactor(enemy->GetPosition());
+        if (visibility > 0)
+        {
+            enemy->GetView().SetAlpha(static_cast<std::uint8_t>(visibility * 255.0f));
+            enemy->GetView().Draw(m_window);
+        }
     }
 
+    player.GetView().Draw(m_window);
+}
+
+void View::DrawHud()
+{
     m_window.setView(m_window.getDefaultView());
+    m_hud.Draw(m_window);
 }
 
 void View::DrawObjects()
@@ -142,12 +154,10 @@ void View::DrawObjects()
     {
         object->Draw(m_window);
     }
-
-    m_window.setView(m_window.getDefaultView());
-    m_hud.Draw(m_window);
 }
 
-void View::UpdateCamera(const sf::Vector2f playerPosition)
+void View::UpdateCamera(const sf::Vector2f playerPosition, const Map &map)
 {
     m_camera.Follow(playerPosition);
+    m_fogOfWar.Update(playerPosition, map); // <-- Обновляем позицию света за игроком!
 }

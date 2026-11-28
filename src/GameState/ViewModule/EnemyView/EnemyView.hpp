@@ -21,6 +21,8 @@ class EnemyView : public IDrawable
 public:
     EnemyView(const std::string &texturePath, sf::Vector2f scale);
 
+    void SetAlpha(std::uint8_t alpha);
+
     sf::FloatRect GetBounds() const;
     void SetPosition(sf::Vector2f position);
     void SetFacingRight(bool facingRight);

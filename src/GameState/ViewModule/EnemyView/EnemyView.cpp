@@ -22,6 +22,11 @@ EnemyView::EnemyView(const std::string &texturePath, const sf::Vector2f scale)
     m_sprite.setOrigin({bounds.size.x / 2.0f, bounds.size.y / 2.0f});
 }
 
+void EnemyView::SetAlpha(const std::uint8_t alpha)
+{
+    m_sprite.setColor(sf::Color(255, 255, 255, alpha));
+}
+
 sf::FloatRect EnemyView::GetBounds() const
 {
     return m_sprite.getGlobalBounds();

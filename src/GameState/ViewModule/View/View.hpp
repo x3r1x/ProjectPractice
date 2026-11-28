@@ -7,10 +7,11 @@
 #pragma once
 #include <vector>
 
+#include "../../Entity/Enemy/Enemy/Enemy.hpp"
 #include "../Camera/Camera.hpp"
+#include "../FogOfWar/FogOfWar.hpp"
 #include "../Hud/Hud.hpp"
 #include "../IDrawable.hpp"
-#include "../../Entity/Enemy/Enemy/Enemy.hpp"
 #include "../MapView/MapView.hpp"
 
 class Player;
@@ -22,28 +23,31 @@ class View
     sf::Text m_exitText;
 
     Hud m_hud;
-    std::vector<IDrawable*> m_objects;
-    sf::RenderWindow& m_window;
+    std::vector<IDrawable *> m_objects;
+    sf::RenderWindow &m_window;
+    FogOfWar m_fogOfWar;
 
     Camera m_camera;
 
-    static void HandleButtonHover(sf::Text& text, sf::Vector2f mousePosition);
-    void InitPauseText(sf::Text& text, const char *string, const sf::Vector2f offsetRatio) const;
-public:
-    View(sf::RenderWindow& window, MapView& map_view, Player& player);
+    static void HandleButtonHover(sf::Text &text, sf::Vector2f mousePosition);
+    void InitPauseText(sf::Text &text, const char *string, sf::Vector2f offsetRatio) const;
 
-    sf::RenderWindow& GetWindow() const;
+public:
+    View(sf::RenderWindow &window, MapView &mapView, Player &player);
+
+    sf::RenderWindow &GetWindow() const;
     void SetMapPixelSize(sf::Vector2f size);
     void SetIsShowingNote(bool isShowingNote);
-    void SetNoteText(const std::string& text);
+    void SetNoteText(const std::string &text);
 
     void DrawPauseMenu();
-    bool IsExitClicked(const sf::Event& event) const;
-    bool IsContinueClicked(const sf::Event& event) const;
+    bool IsExitClicked(const sf::Event &event) const;
+    bool IsContinueClicked(const sf::Event &event) const;
 
     void DrawObjects();
-    void DrawEnemies(const std::vector<std::unique_ptr<Enemy>> &enemies);
-    void UpdateCamera(sf::Vector2f playerPosition);
+    void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
+    void DrawHud();
+    void UpdateCamera(sf::Vector2f playerPosition, const Map &map);
 };
 
 #endif // SFML_TEST_VIEW_H
