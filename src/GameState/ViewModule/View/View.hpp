@@ -33,7 +33,7 @@ class View
     void InitPauseText(sf::Text &text, const char *string, sf::Vector2f offsetRatio) const;
 
 public:
-    View(sf::RenderWindow &window, MapView &mapView, Player &player);
+    View(sf::RenderWindow &window, MapView &mapView, Player &player, Map& map);
 
     sf::RenderWindow &GetWindow() const;
     void SetMapPixelSize(sf::Vector2f size);
@@ -47,7 +47,7 @@ public:
     void DrawObjects();
     void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
     void DrawHud();
-    void UpdateCamera(sf::Vector2f playerPosition, const Map &map);
+    void UpdateCamera(sf::Vector2f playerPosition);
 };
 
 #endif // SFML_TEST_VIEW_H

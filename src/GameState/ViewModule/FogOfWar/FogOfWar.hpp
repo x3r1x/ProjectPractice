@@ -14,19 +14,26 @@ class FogOfWar: public IDrawable
     float m_visionRadius;
     float m_transparentRadius;
 
-    // В будущем сюда добавятся параметры фонарика:
-    // sf::Vector2f m_aimDirection{1.0f, 0.0f};
-    // bool m_isFlashlightOn = false;
+    bool m_isFlashlightOn;
+    float m_flashlightAngle;
+    float m_maxRayDist;
+    Map& m_map;
+
+    sf::VertexArray m_flashlightCone;
 
     void DrawRadialLight(sf::Vector2f center, float radius, float transparentRadius);
 
-    // Заготовка под фонарик/тени (Raycasting по тайлам карты):
-    sf::Vector2f CastRay(const Map &map, sf::Vector2f origin, sf::Vector2f dir, float maxDist) const;
+    void BuildFlashlightCone();
 
+    static bool IsLightBlocker(TileType tile);
+    float CastRayUntilWall(sf::Vector2f origin, sf::Vector2f dir, float maxDist) const;
+    float GetRadialVisibility(sf::Vector2f point) const;
+    float GetFlashlightVisibility(sf::Vector2f point) const;
 public:
-    explicit FogOfWar(sf::Vector2u windowSize, float visionRadius, float transparentRadius);
+    explicit FogOfWar(sf::Vector2u windowSize, float visionRadius, float transparentRadius, Map& map);
 
-    void Update(sf::Vector2f playerPosition, const Map &map);
+    void Update(sf::Vector2f playerPosition,
+                bool isFlashlightOn, sf::Vector2f aimWorldPos);
     void Draw(sf::RenderWindow &window) override;
 
     bool IsPointVisible(sf::Vector2f point) const;

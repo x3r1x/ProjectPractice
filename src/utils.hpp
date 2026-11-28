@@ -3,7 +3,14 @@
 //
 #pragma once
 
+#include <cmath>
 #include <random>
+
+namespace
+{
+constexpr float PI = 3.1415926535;
+constexpr float TWO_PI = 2 * PI;
+} // namespace
 
 static int GenerateRandomNumber(const int start, const int finish)
 {
@@ -14,4 +21,16 @@ static int GenerateRandomNumber(const int start, const int finish)
     static std::uniform_int_distribution<> distribution(start, actualFinish);
 
     return distribution(gen);
+}
+
+inline float NormalizeAngleDiff(const float a, const float b)
+{
+    float diff = std::fmod(a - b + PI, TWO_PI);
+
+    if (diff < 0.0f)
+    {
+        diff += TWO_PI;
+    }
+
+    return diff - PI;
 }

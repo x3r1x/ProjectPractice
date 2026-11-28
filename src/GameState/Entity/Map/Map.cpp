@@ -188,9 +188,9 @@ void Map::SetTile(const int worldX, const int worldY, const TileType type)
 
 TileType Map::GetTile(const float worldX, const float worldY) const
 {
-    if (worldX < 0 || worldY < 0 || worldY > m_height * TILE_SIZE || worldX > m_width * TILE_SIZE)
+    if (worldX < 0 || worldY < 0 || worldY >= m_height * TILE_SIZE || worldX >= m_width * TILE_SIZE)
     {
-        return TileType::Empty;
+        return TileType::Solid;
     }
 
     const int col = static_cast<int>(worldX / TILE_SIZE);

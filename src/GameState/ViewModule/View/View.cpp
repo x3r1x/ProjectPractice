@@ -12,9 +12,9 @@
 
 constexpr auto FONT_PATH = "../assets/ttf/Jura-Bold.ttf";
 
-View::View(sf::RenderWindow& window, MapView& mapView, Player& player)
+View::View(sf::RenderWindow &window, MapView &mapView, Player &player, Map& map)
     : m_pauseText(m_pauseFont), m_continueText(m_pauseFont), m_exitText(m_pauseFont),
-      m_hud(player, window.getSize()), m_fogOfWar(m_window.getSize(), FOG_VISION_RADIUS, FOG_TRASPARENT_RADIUS), m_window(window),
+      m_hud(player, window.getSize()), m_fogOfWar(m_window.getSize(), FOG_VISION_RADIUS, FOG_TRASPARENT_RADIUS, map), m_window(window),
       m_camera(window.getSize().x, window.getSize().y,
                sf::Vector2f(MAIN_ROOM_WIDTH * TILE_SIZE, MAIN_ROOM_HEIGHT * TILE_SIZE))
 {
@@ -156,8 +156,13 @@ void View::DrawObjects()
     }
 }
 
-void View::UpdateCamera(const sf::Vector2f playerPosition, const Map &map)
+void View::UpdateCamera(const sf::Vector2f playerPosition)
 {
     m_camera.Follow(playerPosition);
-    m_fogOfWar.Update(playerPosition, map); // <-- Обновляем позицию света за игроком!
+
+    const bool isFlashlightOn = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+    const sf::Vector2i mousePixelPos = sf::Mouse::getPosition(m_window);
+    const sf::Vector2f mouseWorldPos = m_window.mapPixelToCoords(mousePixelPos, m_camera.GetView());
+
+    m_fogOfWar.Update(playerPosition, isFlashlightOn, mouseWorldPos);
 }
