@@ -83,7 +83,7 @@ constexpr int JUMPSCARE_FRAMES = 14508 / JUMPSCARE_FRAME_SIZE.x;
 constexpr int JUMPSCARE_FPS = 24;
 constexpr float JUMPSCARE_FRAME_DURATION = 1.0 / JUMPSCARE_FPS;
 
-constexpr float FOG_VISION_RADIUS = 180;
+constexpr float FOG_VISION_RADIUS = 100;
 constexpr float FOG_TRASPARENT_RADIUS = 45;
 constexpr auto FOG_COLOR = sf::Color(45, 45, 55, 255);
 constexpr int FOG_CIRCLE_SEGMENTS = 64;
@@ -92,4 +92,4 @@ constexpr float FLASHLIGHT_ANGLE_DEG = 50;
 constexpr float FLASHLIGHT_TRANSPARENT_ANGLE_DEG = 10;
 constexpr int FLASHLIGHT_RAY_COUNT = 100;
 constexpr float FLASHLIGHT_RAY_STEP = 3;
-constexpr float FLASHLIGHT_FADE_DISTANCE = 600;
+constexpr float FLASHLIGHT_FADE_DISTANCE = 1400;

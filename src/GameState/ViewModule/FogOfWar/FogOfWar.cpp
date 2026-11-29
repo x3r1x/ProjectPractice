@@ -145,17 +145,18 @@ void FogOfWar::Update(const sf::Vector2f playerPosition, const bool isFlashlight
 
 void FogOfWar::BuildFlashlightCone()
 {
+    m_flashlightCone.setPrimitiveType(sf::PrimitiveType::TriangleFan);
     m_flashlightCone.resize(FLASHLIGHT_RAY_COUNT + 2);
 
     m_flashlightCone[0].position = m_playerPos;
     m_flashlightCone[0].color = sf::Color::White;
 
-    constexpr float halfSpread = FLASHLIGHT_ANGLE_DEG * 0.5 * DEG_TO_RAD;
+    constexpr float halfSpread = FLASHLIGHT_ANGLE_DEG * 0.5f * DEG_TO_RAD;
     constexpr float transparentEdgeRad = FLASHLIGHT_TRANSPARENT_ANGLE_DEG * DEG_TO_RAD;
-    constexpr float innerSpread = halfSpread - transparentEdgeRad;
+    constexpr float innerSpread = std::max(0.0f, halfSpread - transparentEdgeRad);
 
     const float startAngle = m_flashlightAngle - halfSpread;
-    constexpr float totalSpread = halfSpread * 2;
+    constexpr float totalSpread = halfSpread * 2.0f;
 
     for (int i = 0; i <= FLASHLIGHT_RAY_COUNT; ++i)
     {
@@ -166,16 +167,16 @@ void FogOfWar::BuildFlashlightCone()
         const float hitDist = CastRayUntilWall(m_playerPos, direction, m_maxRayDist);
         const sf::Vector2f endPoint = m_playerPos + direction * hitDist;
 
-        const float distIntensity = std::clamp(1.0f - hitDist / FLASHLIGHT_FADE_DISTANCE, 0.15f, 1.0f);
+        const float distIntensity = std::clamp(1.0f - (hitDist / FLASHLIGHT_FADE_DISTANCE) * 0.35f, 0.65f, 1.0f);
 
         const float offsetFromCenter = std::abs(rayAngle - m_flashlightAngle);
         float angleIntensity = 1.0f;
-        if (offsetFromCenter > innerSpread)
+        if (offsetFromCenter > innerSpread && transparentEdgeRad > 0.0f)
         {
             angleIntensity = std::clamp(1.0f - (offsetFromCenter - innerSpread) / transparentEdgeRad, 0.0f, 1.0f);
         }
 
-        const auto brightness = static_cast<std::uint8_t>(255 * distIntensity * angleIntensity);
+        const auto brightness = static_cast<std::uint8_t>(255.0f * distIntensity * angleIntensity);
 
         m_flashlightCone[i + 1].position = endPoint;
         m_flashlightCone[i + 1].color = sf::Color(brightness, brightness, brightness, 255);
