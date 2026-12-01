@@ -19,7 +19,7 @@ protected:
     sf::IntRect m_zone;
 
     float m_moveSpeed;
-    bool m_useGravity;
+    bool m_useGravity = true;
     bool m_isGrounded = false;
     bool m_facingRight = true;
 
@@ -32,9 +32,10 @@ protected:
 
 public:
     Enemy(sf::Vector2f spawnPosition, sf::IntRect zoneTiles, const std::string &spritePath,
-          const std::string &soundPath, std::function<void()> onJumpScareEnd,
-          const std::string &jumpScarePath, sf::Vector2u windowSize, float moveSpeed,
-          bool useGravity = true);
+          sf::Vector2i frameSize, sf::Vector2f scale, const std::string &soundPath,
+          std::function<void()> onJumpScareEnd, const std::string &jumpScarePath,
+          sf::Vector2u windowSize, float moveSpeed, bool useGravity,
+          float frameDuration);
     virtual ~Enemy() = default;
 
     void Update(const EnemyContext &context, float deltaTime);

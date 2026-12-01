@@ -18,7 +18,12 @@ constexpr float PLAYER_MAX_STAMINA = 100.0;
 constexpr float PLAYER_STAMINA_DRAIN = 25.0;
 constexpr float PLAYER_STAMINA_REGENERATION = 15.0;
 constexpr float PLAYER_STAMINA_SPEED_MULTIPLIER = 1.3;
-constexpr float PLAYER_SPRITE_SCALE = 0.06;
+constexpr float PLAYER_VELOCITY_EPSILON = 1.0;
+
+constexpr auto PLAYER_FRAME_SIZE = sf::Vector2i(300, 690);
+constexpr float PLAYER_SPRITE_SCALE = 0.4;
+constexpr auto PLAYER_SCALE = sf::Vector2f(PLAYER_SPRITE_SCALE, PLAYER_SPRITE_SCALE);
+constexpr float PLAYER_ANIMATION_FRAME_DURATION = 0.16;
 
 constexpr float HUD_WIDTH = 200.0;
 constexpr float HUD_HEIGHT = 20.0;

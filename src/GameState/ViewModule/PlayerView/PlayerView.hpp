@@ -5,18 +5,27 @@
 #ifndef SFML_TEST_PLAYERVIEW_H
 #define SFML_TEST_PLAYERVIEW_H
 #pragma once
-#include "../IDrawable.hpp"
 #include <SFML/Graphics.hpp>
 
-class PlayerView: public IDrawable
+#include "../EntityAnimator/EntityAnimator.hpp"
+#include "../IDrawable.hpp"
+
+class PlayerView : public IDrawable
 {
     sf::Texture m_texture;
     sf::Sprite m_sprite;
+    EntityAnimator m_animator;
+
 public:
-    PlayerView();
+    PlayerView(sf::Vector2i frameSize,
+                        sf::Vector2f scale,
+                        float frameDuration);
 
     sf::FloatRect GetBounds() const;
     void SetPosition(sf::Vector2f newPosition);
+    void SetFacingRight(bool facingRight);
+    void SetScale(sf::Vector2f scale);
+    void UpdateAnimation(bool isMoving, float deltaTime, float speedMultiplier = 1.0f);
     void Draw(sf::RenderWindow &window) override;
 };
 

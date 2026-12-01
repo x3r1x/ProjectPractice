@@ -16,6 +16,7 @@ class Player
     int m_keysCount = 0;
     bool m_isSprinting = false;
     bool m_isGrounded = false;
+    bool m_facingRight = true;
 
     PlayerView m_view;
 

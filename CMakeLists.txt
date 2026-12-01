@@ -73,6 +73,8 @@ add_executable(app src/main.cpp
         src/GameState/Entity/Enemy/EnemyConstants.hpp
         src/GameState/ViewModule/FogOfWar/FogOfWar.cpp
         src/GameState/ViewModule/FogOfWar/FogOfWar.hpp
+        src/GameState/ViewModule/EntityAnimator/EntityAnimator.cpp
+        src/GameState/ViewModule/EntityAnimator/EntityAnimator.hpp
 )
 target_link_libraries(app PRIVATE
         SFML::Graphics

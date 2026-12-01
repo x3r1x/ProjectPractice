@@ -9,7 +9,7 @@
 
 #include "../../GameConstants.hpp"
 
-Player::Player()
+Player::Player(): m_view(PLAYER_FRAME_SIZE, PLAYER_SCALE, PLAYER_ANIMATION_FRAME_DURATION)
 {
     m_position = PLAYER_START_POSITION;
     m_stamina = PLAYER_MAX_STAMINA;
@@ -79,10 +79,10 @@ void Player::Land(const float landedY)
 void Player::Update(const float directionX, const bool shouldSprint, const bool shouldJump,
                     const float elapsedTime)
 {
-    const bool isMoving = directionX != 0;
+    const bool hasInput = directionX != 0.0f;
 
-    ProcessStamina(shouldSprint, isMoving, elapsedTime);
-    ProcessHorizontalVelocity(isMoving, directionX, elapsedTime);
+    ProcessStamina(shouldSprint, hasInput, elapsedTime);
+    ProcessHorizontalVelocity(hasInput, directionX, elapsedTime);
     NormalizeHorizontalSpeed(shouldSprint);
 
     if (shouldJump && m_isGrounded)
@@ -103,6 +103,29 @@ void Player::Update(const float directionX, const bool shouldSprint, const bool 
 
     m_position.x += m_velocity.x * elapsedTime;
     m_position.y += m_velocity.y * elapsedTime;
+
+    if (directionX > 0.0f)
+    {
+        m_facingRight = true;
+    }
+    else if (directionX < 0.0f)
+    {
+        m_facingRight = false;
+    }
+    else if (m_velocity.x > PLAYER_VELOCITY_EPSILON)
+    {
+        m_facingRight = true;
+    }
+    else if (m_velocity.x < -PLAYER_VELOCITY_EPSILON)
+    {
+        m_facingRight = false;
+    }
+
+    const bool isMovingHorizontally = std::abs(m_velocity.x) > PLAYER_VELOCITY_EPSILON;
+    const float animSpeedMultiplier = m_isSprinting ? PLAYER_STAMINA_SPEED_MULTIPLIER : 1.0;
+
+    m_view.SetFacingRight(m_facingRight);
+    m_view.UpdateAnimation(isMovingHorizontally, elapsedTime, animSpeedMultiplier);
     m_view.SetPosition(m_position);
 }
 

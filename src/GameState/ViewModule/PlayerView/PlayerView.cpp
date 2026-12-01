@@ -10,7 +10,9 @@
 
 constexpr auto PATH_TO_SPRITE = "../assets/png/Nightguard.png";
 
-PlayerView::PlayerView(): m_sprite(m_texture)
+PlayerView::PlayerView(const sf::Vector2i frameSize, const sf::Vector2f scale,
+                       const float frameDuration)
+    : m_sprite(m_texture), m_animator(m_sprite, frameSize, scale, frameDuration)
 {
     if (!m_texture.loadFromFile(PATH_TO_SPRITE))
     {
@@ -18,14 +20,7 @@ PlayerView::PlayerView(): m_sprite(m_texture)
         return;
     }
 
-    m_sprite.setTextureRect(
-        sf::IntRect({0, 0}, sf::Vector2i(m_texture.getSize()))
-    );
-
-    m_sprite.setScale({PLAYER_SPRITE_SCALE, PLAYER_SPRITE_SCALE});
-
-    const auto bounds = m_sprite.getLocalBounds();
-    m_sprite.setOrigin({bounds.size.x / 2, bounds.size.y / 2});
+    m_animator.Init(m_texture.getSize());
 }
 
 sf::FloatRect PlayerView::GetBounds() const
@@ -36,6 +31,22 @@ sf::FloatRect PlayerView::GetBounds() const
 void PlayerView::SetPosition(const sf::Vector2f newPosition)
 {
     m_sprite.setPosition(newPosition);
+}
+
+void PlayerView::SetFacingRight(const bool facingRight)
+{
+    m_animator.SetFacingRight(facingRight);
+}
+
+void PlayerView::SetScale(const sf::Vector2f scale)
+{
+    m_animator.SetScale(scale);
+}
+
+void PlayerView::UpdateAnimation(const bool isMoving, const float deltaTime,
+                                 const float speedMultiplier)
+{
+    m_animator.Update(isMoving, deltaTime, speedMultiplier);
 }
 
 void PlayerView::Draw(sf::RenderWindow &window)

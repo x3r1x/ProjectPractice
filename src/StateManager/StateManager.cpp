@@ -10,8 +10,8 @@
 #include "../MenuState/Tutorial/Tutorial.hpp"
 #include "../NewspaperState/NewspaperState.hpp"
 
-constexpr auto GAME_START_SPRITE_PATH = "../assets/png/GameStart.jpg";
-constexpr auto BAD_ENDING_SPRITE_PATH = "../assets/png/BadEnding.jpg";
+constexpr auto GAME_START_SPRITE_PATH = "../assets/png/GameStart.png";
+constexpr auto BAD_ENDING_SPRITE_PATH = "../assets/png/BadEnding.png";
 
 StateManager::StateManager()
     : m_window(sf::RenderWindow(sf::VideoMode::getDesktopMode(), APP_NAME, sf::State::Fullscreen))

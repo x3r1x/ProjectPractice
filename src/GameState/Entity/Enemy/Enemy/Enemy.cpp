@@ -4,17 +4,19 @@
 
 #include "Enemy.hpp"
 
+#include <cmath>
 #include <utility>
 
 #include "../../../GameConstants.hpp"
 #include "../EnemyConstants.hpp"
 
 Enemy::Enemy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
-             const std::string &spritePath, const std::string &soundPath,
-             std::function<void()> onJumpScareEnd, const std::string &jumpScarePath,
-             const sf::Vector2u windowSize, const float moveSpeed, const bool useGravity)
+             const std::string &spritePath, const sf::Vector2i frameSize, const sf::Vector2f scale,
+             const std::string &soundPath, std::function<void()> onJumpScareEnd,
+             const std::string &jumpScarePath, const sf::Vector2u windowSize, const float moveSpeed,
+             const bool useGravity, float frameDuration)
     : m_position(spawnPosition), m_zone(zoneTiles), m_moveSpeed(moveSpeed),
-      m_useGravity(useGravity), m_view(spritePath, ENEMY_SPRITE_SCALE),
+      m_useGravity(useGravity), m_view(spritePath, frameSize, scale, frameDuration),
       m_jumpScare(jumpScarePath, soundPath, windowSize, std::move(onJumpScareEnd))
 {
     m_view.SetPosition(m_position);
@@ -23,12 +25,10 @@ Enemy::Enemy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
 
 sf::FloatRect Enemy::GetZoneWorldBounds() const
 {
-    return {
-        {static_cast<float>(m_zone.position.x * TILE_SIZE),
-         static_cast<float>(m_zone.position.y * TILE_SIZE)},
-        {static_cast<float>(m_zone.size.x * TILE_SIZE),
-         static_cast<float>(m_zone.size.y * TILE_SIZE)}
-    };
+    return {{static_cast<float>(m_zone.position.x * TILE_SIZE),
+             static_cast<float>(m_zone.position.y * TILE_SIZE)},
+            {static_cast<float>(m_zone.size.x * TILE_SIZE),
+             static_cast<float>(m_zone.size.y * TILE_SIZE)}};
 }
 
 bool Enemy::IsPlayerInZone(const sf::Vector2f playerPosition) const
@@ -86,6 +86,12 @@ void Enemy::ClampToZone()
         }
     }
 
+    if (std::abs(m_velocity.x) <= ENEMY_VELOCITY_EPSILON &&
+        (m_useGravity || std::abs(m_velocity.y) <= ENEMY_VELOCITY_EPSILON))
+    {
+        m_view.UpdateAnimation(false, 0.0f);
+    }
+
     m_view.SetFacingRight(m_facingRight);
     m_view.SetPosition(m_position);
 }
@@ -114,7 +120,14 @@ void Enemy::Update(const EnemyContext &context, const float deltaTime)
         m_facingRight = false;
     }
 
+    const bool isMoving = std::abs(m_velocity.x) > ENEMY_VELOCITY_EPSILON ||
+                          (!m_useGravity && std::abs(m_velocity.y) > ENEMY_VELOCITY_EPSILON);
+    const float speedRatio = m_moveSpeed > 0.0f && std::abs(m_velocity.x) > ENEMY_VELOCITY_EPSILON
+                                 ? std::abs(m_velocity.x) / m_moveSpeed
+                                 : 1.0f;
+
     m_view.SetFacingRight(m_facingRight);
+    m_view.UpdateAnimation(isMoving, deltaTime, speedRatio);
     m_view.SetPosition(m_position);
 }
 
@@ -157,6 +170,12 @@ sf::Vector2f Enemy::GetVelocity() const
 void Enemy::SetVelocity(const sf::Vector2f velocity)
 {
     m_velocity = velocity;
+
+    if (std::abs(m_velocity.x) <= ENEMY_VELOCITY_EPSILON &&
+        (m_useGravity || std::abs(m_velocity.y) <= ENEMY_VELOCITY_EPSILON))
+    {
+        m_view.UpdateAnimation(false, 0.0);
+    }
 }
 
 bool Enemy::IsGrounded() const
