@@ -26,7 +26,7 @@ FogOfWar::FogOfWar(const sf::Vector2u windowSize, const float visionRadius,
     constexpr float ROOM_W = MAIN_ROOM_WIDTH * TILE_SIZE;
     constexpr float ROOM_H = MAIN_ROOM_HEIGHT * TILE_SIZE;
 
-    m_maxRayDist = std::hypot(ROOM_W, ROOM_H) + TILE_SIZE * 2.0f;
+    m_maxRayDist = std::hypot(ROOM_W, ROOM_H) + TILE_SIZE * 2;
 }
 
 void FogOfWar::DrawRadialLight(const sf::Vector2f center, const float radius, const float transparentRadius)
@@ -38,8 +38,6 @@ void FogOfWar::DrawRadialLight(const sf::Vector2f center, const float radius, co
     innerCircle[0].color = sf::Color::White;
 
     sf::VertexArray outerTor(sf::PrimitiveType::TriangleStrip, (FOG_CIRCLE_SEGMENTS + 1) * 2);
-
-    constexpr float TWO_PI = 2 * 3.1415926535f;
 
     for (int i = 0; i <= FOG_CIRCLE_SEGMENTS; ++i)
     {
@@ -167,16 +165,16 @@ void FogOfWar::BuildFlashlightCone()
         const float hitDist = CastRayUntilWall(m_playerPos, direction, m_maxRayDist);
         const sf::Vector2f endPoint = m_playerPos + direction * hitDist;
 
-        const float distIntensity = std::clamp(1.0f - (hitDist / FLASHLIGHT_FADE_DISTANCE) * 0.35f, 0.65f, 1.0f);
+        const float distIntensity = std::clamp(1.0 - hitDist / FLASHLIGHT_FADE_DISTANCE * 0.35, 0.65, 1.0);
 
         const float offsetFromCenter = std::abs(rayAngle - m_flashlightAngle);
-        float angleIntensity = 1.0f;
-        if (offsetFromCenter > innerSpread && transparentEdgeRad > 0.0f)
+        float angleIntensity = 1.0;
+        if (offsetFromCenter > innerSpread)
         {
-            angleIntensity = std::clamp(1.0f - (offsetFromCenter - innerSpread) / transparentEdgeRad, 0.0f, 1.0f);
+            angleIntensity = std::clamp(1.0 - (offsetFromCenter - innerSpread) / transparentEdgeRad, 0.0, 1.0);
         }
 
-        const auto brightness = static_cast<std::uint8_t>(255.0f * distIntensity * angleIntensity);
+        const auto brightness = static_cast<std::uint8_t>(255 * distIntensity * angleIntensity);
 
         m_flashlightCone[i + 1].position = endPoint;
         m_flashlightCone[i + 1].color = sf::Color(brightness, brightness, brightness, 255);
@@ -193,18 +191,18 @@ float FogOfWar::GetFlashlightVisibility(const sf::Vector2f point) const
     const sf::Vector2f diff = point - m_playerPos;
     const float distSq = diff.x * diff.x + diff.y * diff.y;
 
-    if (distSq < 0.0001f)
+    if (distSq < 0.0001)
     {
-        return 0.0f;
+        return 0;
     }
 
     const float angleToPoint = std::atan2(diff.y, diff.x);
     const float angleDiff = std::abs(NormalizeAngleDiff(angleToPoint, m_flashlightAngle));
-    constexpr float halfSpread = (FLASHLIGHT_ANGLE_DEG * 0.5f) * DEG_TO_RAD;
+    constexpr float halfSpread = FLASHLIGHT_ANGLE_DEG * 0.5 * DEG_TO_RAD;
 
     if (angleDiff > halfSpread)
     {
-        return 0.0f;
+        return 0;
     }
 
     const float dist = std::sqrt(distSq);
@@ -216,12 +214,12 @@ float FogOfWar::GetFlashlightVisibility(const sf::Vector2f point) const
         return 0;
     }
 
-    const float distFactor = std::clamp(1 - (dist / FLASHLIGHT_FADE_DISTANCE), 0.15f, 1.0f);
+    const float distFactor = std::clamp(1 - dist / FLASHLIGHT_FADE_DISTANCE, 0.15f, 1.0f);
 
     constexpr float transparentEdgeRad = FLASHLIGHT_TRANSPARENT_ANGLE_DEG * DEG_TO_RAD;
     const float innerSpread = halfSpread - transparentEdgeRad;
     float angleFactor = 1;
-    if (angleDiff > innerSpread && transparentEdgeRad > 0)
+    if (angleDiff > innerSpread)
     {
         angleFactor = std::clamp(1 - (angleDiff - innerSpread) / transparentEdgeRad, 0.0f, 1.0f);
     }
@@ -236,5 +234,5 @@ float FogOfWar::GetVisibilityFactor(const sf::Vector2f point) const
 
 bool FogOfWar::IsPointVisible(const sf::Vector2f point) const
 {
-    return GetVisibilityFactor(point) > 0.0f;
+    return GetVisibilityFactor(point) > 0;
 }
