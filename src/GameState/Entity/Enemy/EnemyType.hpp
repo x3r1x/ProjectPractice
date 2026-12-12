@@ -18,7 +18,8 @@ enum class EnemyType : uint8_t
     ElecroBab = 3,
     BidyBab = 4,
     FuntimeFoxy = 5,
-    CircusBaby
+    CircusBaby,
+    Ennard
 };
 
 struct EnemyContext

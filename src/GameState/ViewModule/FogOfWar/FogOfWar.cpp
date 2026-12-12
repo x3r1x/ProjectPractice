@@ -10,7 +10,7 @@
 
 namespace
 {
-constexpr float DEG_TO_RAD = PI / 180;
+constexpr float DEG_TO_RAD = UtilsContext::PI / 180;
 }
 
 FogOfWar::FogOfWar(const sf::Vector2u windowSize, const float visionRadius,
@@ -41,7 +41,7 @@ void FogOfWar::DrawRadialLight(const sf::Vector2f center, const float radius, co
 
     for (int i = 0; i <= FOG_CIRCLE_SEGMENTS; ++i)
     {
-        const float angle = static_cast<float>(i) / FOG_CIRCLE_SEGMENTS * TWO_PI;
+        const float angle = static_cast<float>(i) / FOG_CIRCLE_SEGMENTS * UtilsContext::TWO_PI;
         const sf::Vector2f dir{std::cos(angle), std::sin(angle)};
 
         const sf::Vector2f innerPt = center + dir * innerRadius;

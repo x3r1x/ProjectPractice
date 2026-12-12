@@ -6,7 +6,7 @@
 #include <cmath>
 #include <random>
 
-namespace
+namespace UtilsContext
 {
 constexpr float PI = 3.1415926535;
 constexpr float TWO_PI = 2 * PI;
@@ -18,19 +18,19 @@ static int GenerateRandomNumber(const int start, const int finish)
 
     static std::random_device randomDevice;
     static std::mt19937 gen(randomDevice());
-    static std::uniform_int_distribution<> distribution(start, actualFinish);
+    std::uniform_int_distribution<> distribution(start, actualFinish);
 
     return distribution(gen);
 }
 
 inline float NormalizeAngleDiff(const float a, const float b)
 {
-    float diff = std::fmod(a - b + PI, TWO_PI);
+    float diff = std::fmod(a - b + UtilsContext::PI, UtilsContext::TWO_PI);
 
     if (diff < 0.0f)
     {
-        diff += TWO_PI;
+        diff += UtilsContext::TWO_PI;
     }
 
-    return diff - PI;
+    return diff - UtilsContext::PI;
 }

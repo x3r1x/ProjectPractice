@@ -34,6 +34,9 @@ void Game::SpawnEnemiesForCurrentRoom()
 {
     m_audio.StopVoices();
     m_enemies.clear();
+    m_ennard.reset();
+    if (m_currentRoom == Room::Ennard)
+        m_ennard.emplace();
 
     for (const auto &spawn : m_map.GetEnemySpawns())
     {
@@ -72,12 +75,6 @@ void Game::HandleEvent(const sf::Event &event)
 
     EventListener::HandleEvents(event, m_collisionHandler, m_isNoteOpen, m_currentNoteText);
 
-    if (m_map.GetRoom() == Room::Ennard)
-    {
-        m_onGameEnd();
-        return;
-    }
-
     if (m_map.GetRoom() != m_currentRoom)
     {
         m_audio.StopVoices();
@@ -104,6 +101,11 @@ void Game::Update(const float deltaTime)
     if (m_isNoteOpen)
     {
         return;
+    }
+
+    if (m_ennard)
+    {
+        m_ennard->Update(deltaTime, m_audio);
     }
 
     EventListener::HandleInput(m_player, deltaTime);

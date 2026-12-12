@@ -41,7 +41,7 @@ constexpr auto MAIN_ROOM_FROM_ELECTRICAL_SPAWN_POSITION = sf::Vector2f(500.0, 68
 
 constexpr int ENNARD_ROOM_WIDTH = 12;
 constexpr int ENNARD_ROOM_HEIGHT = 10;
-constexpr auto ENNARD_ROOM_SPAWN_POSITION = sf::Vector2f(300, 480);
+constexpr auto ENNARD_ROOM_SPAWN_POSITION = sf::Vector2f(300, 375);
 
 constexpr int CIRCUS_BABY_ROOM_WIDTH = 20;
 constexpr int CIRCUS_BABY_ROOM_HEIGHT = 16;

@@ -77,6 +77,9 @@ add_executable(app src/main.cpp
         src/GameState/ViewModule/FogOfWar/FogOfWar.hpp
         src/GameState/ViewModule/EntityAnimator/EntityAnimator.cpp
         src/GameState/ViewModule/EntityAnimator/EntityAnimator.hpp
+        src/GameState/Entity/Enemy/Ennard/Ennard.cpp
+        src/GameState/Entity/Enemy/Ennard/Ennard.hpp
+        src/GameState/Entity/Enemy/Ennard/EnnardConfig.hpp
 )
 target_link_libraries(app PRIVATE
         SFML::Graphics

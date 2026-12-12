@@ -13,6 +13,29 @@
 constexpr float ENEMY_VOICE_DEFAULT_DELAY_SECONDS = 6.f;
 
 inline const std::map<EnemyType, EnemyVoiceConfig> ENEMY_VOICE_CONFIGS{
+    {EnemyType::Ennard, EnemyVoiceConfig{{
+         {"../assets/sounds/voicelines/Ennard/01.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/02.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/03.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/04.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/05.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/06.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/07.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/08.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/09.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/10.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/11.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/12.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/13.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/14.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/15.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/16.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/17.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/18.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/19.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/20.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+         {"../assets/sounds/voicelines/Ennard/21.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
+    }}},
     {EnemyType::Balora, EnemyVoiceConfig{{{"../assets/sounds/voicelines/Balora/01.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
                                           {"../assets/sounds/voicelines/Balora/02.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS},
                                           {"../assets/sounds/voicelines/Balora/03.mp3", ENEMY_VOICE_DEFAULT_DELAY_SECONDS}}}},
@@ -67,3 +90,24 @@ constexpr auto FUNTIME_FOXY_SCALE = sf::Vector2f(0.6, 0.6);
 
 constexpr auto CIRCUS_BABY_FRAME_SIZE = sf::Vector2i(63, 88);
 constexpr auto CIRCUS_BABY_SCALE = sf::Vector2f(0.6, 0.6);
+
+constexpr auto ENNARD_END_VOICE_PATH = "../assets/sounds/voicelines/Ennard/end.mp3";
+constexpr float ENNARD_VOICE_VOLUME = 100.f;
+constexpr int ENNARD_START_AI = 20;
+constexpr int ENNARD_MAX_AI = 20;
+constexpr float ENNARD_SOUNDLESS_MOVEMENT_PROBABILITY = 0.3;
+constexpr float ENNARD_AGGRESSIVE_MOVEMENT_INTERVAL = 3;
+constexpr float ENNARD_BASIC_MOVEMENT_INTERVAL = 5;
+
+constexpr int ENNARD_MOVEMENT_CLIP_COUNT = 12;
+constexpr auto ENNARD_MOVEMENT_FOLDER = "../assets/sounds/ennardMovements/";
+
+constexpr float ENNARD_PAN_LEFT = -0.9f;
+constexpr float ENNARD_PAN_CENTER = 0.f;
+constexpr float ENNARD_PAN_RIGHT = 0.9f;
+
+
+constexpr float ENNARD_VOLUME_START = 10.f;
+constexpr float ENNARD_VOLUME_BRANCH = 25.f;
+constexpr float ENNARD_VOLUME_APPROACH = 55.f;
+constexpr float ENNARD_VOLUME_DOOR = 100.f;

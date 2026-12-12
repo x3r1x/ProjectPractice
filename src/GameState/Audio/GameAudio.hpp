@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 
 #include <SFML/Audio/Sound.hpp>
 #include <SFML/Audio/SoundBuffer.hpp>
@@ -27,14 +28,20 @@ enum class GameSound
 
 class GameAudio
 {
-    std::map<std::string, std::unique_ptr<sf::SoundBuffer>> m_buffers;
+    enum class Channels { Original, RequireMono };
+    std::map<std::pair<std::string, Channels>, std::unique_ptr<sf::SoundBuffer>> m_buffers;
     std::map<const Enemy *, std::unique_ptr<sf::Sound>> m_voices;
 
+    std::unique_ptr<sf::Sound> m_directionalSound;
+    std::unique_ptr<sf::Sound> m_globalVoice;
     std::map<GameSound, std::unique_ptr<sf::Sound>> m_effects;
 
-    const sf::SoundBuffer *LoadBuffer(const std::string &path, bool requireMono);
+    const sf::SoundBuffer *LoadBuffer(const std::string &path, Channels channels);
 
 public:
+    void PlayGlobalVoice(const std::string &path, float volume);
+    bool HasActiveGlobalVoice() const;
+    void PlayDirectionalSound(const std::string &path, float pan, float volume);
     void PlayEffect(GameSound effect);
     static void SetListenerPosition(sf::Vector2f position);
     void SetVoicePosition(const Enemy &source, sf::Vector2f position);
