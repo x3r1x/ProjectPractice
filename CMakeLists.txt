@@ -50,6 +50,7 @@ add_executable(app src/main.cpp
         src/MenuState/MenuBackground/MenuBackground.hpp
         src/NewspaperState/NewspaperState.cpp
         src/NewspaperState/NewspaperState.hpp
+        src/NewspaperState/NewspaperConstants.hpp
         src/GameState/Interactable/IInteractable.h
         src/GameState/Interactable/Door/Door.cpp
         src/GameState/Interactable/Door/Door.hpp

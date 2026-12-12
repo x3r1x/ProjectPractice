@@ -8,23 +8,22 @@
 #include "../GameLostState/GameLostState.hpp"
 #include "../MenuState/Options/Options.hpp"
 #include "../MenuState/Tutorial/Tutorial.hpp"
+#include "../NewspaperState/NewspaperConstants.hpp"
 #include "../NewspaperState/NewspaperState.hpp"
-
-constexpr auto GAME_START_SPRITE_PATH = "../assets/png/GameStart.png";
-constexpr auto BAD_ENDING_SPRITE_PATH = "../assets/png/BadEnding.png";
 
 StateManager::StateManager()
     : m_window(sf::RenderWindow(sf::VideoMode::getDesktopMode(), APP_NAME, sf::State::Fullscreen))
 {
     m_window.setKeyRepeatEnabled(false);
-    GoToMenu();
-    ApplyStateChange();
 
-    if (m_menuTheme.openFromFile("../assets/ost/Main Menu Theme.mp3")) {
+    if (m_menuTheme.openFromFile("../assets/ost/Main Menu Theme.mp3"))
+    {
         m_menuTheme.setLooping(true);
-        m_menuTheme.play();
         m_menuTheme.setSpatializationEnabled(false);
     }
+
+    GoToMenu();
+    ApplyStateChange();
 }
 
 AppState StateManager::GetState() const
@@ -89,9 +88,14 @@ void StateManager::ApplyStateChange()
     {
     case AppState::MainMenu:
         m_stateObject = std::make_unique<MainMenu>(
-            m_window, [this] { m_pendingState = AppState::Newspaper; m_menuTheme.stop(); },
+            m_window, [this] { m_pendingState = AppState::Newspaper; },
             [this] { m_pendingState = AppState::Options; },
             [this] { m_pendingState = AppState::Tutorial; }, [this] { m_window.close(); m_menuTheme.stop(); });
+        if (m_menuTheme.getDuration() > sf::Time::Zero &&
+            m_menuTheme.getStatus() != sf::Music::Status::Playing)
+        {
+            m_menuTheme.play();
+        }
         break;
     case AppState::Options:
         m_stateObject = std::make_unique<Options>(m_window, [this] { GoToMenu(); });
@@ -100,15 +104,23 @@ void StateManager::ApplyStateChange()
         m_stateObject = std::make_unique<Tutorial>(m_window, [this] { GoToMenu(); });
         break;
     case AppState::Newspaper:
-        m_stateObject = std::make_unique<NewspaperState>(m_window, GAME_START_SPRITE_PATH,
-                                                         [this] { StartGame(); });
+        m_menuTheme.stop();
+        m_stateObject = std::make_unique<NewspaperState>(
+            m_window, NewspaperConstants::GAME_START_SPRITE_PATH, NewspaperConstants::GAME_START_MUSIC_PATH,
+            [this] { StartGame(); });
         break;
     case AppState::GameLost:
-        m_stateObject = std::make_unique<GameLostState>(m_window, [this]{ GoToMenu(); m_menuTheme.play(); });
+        m_stateObject = std::make_unique<GameLostState>(m_window, [this] { GoToMenu(); });
         break;
     case AppState::BadEnding:
-        m_stateObject = std::make_unique<NewspaperState>(m_window, BAD_ENDING_SPRITE_PATH,
-                                                         [this] { GoToMenu(); });
+        m_stateObject = std::make_unique<NewspaperState>(
+            m_window, NewspaperConstants::BAD_ENDING_SPRITE_PATH, NewspaperConstants::BASIC_ENDING_MUSIC_PATH,
+            [this] { GoToMenu(); });
+        break;
+    case AppState::GoodEnding:
+        m_stateObject = std::make_unique<NewspaperState>(
+            m_window, NewspaperConstants::GOOD_ENDING_SPRITE_PATH, NewspaperConstants::GOOD_ENDING_MUSIC_PATH,
+            [this] { GoToMenu(); });
         break;
     case AppState::GamePlaying:
         m_stateObject = std::make_unique<Game>(
