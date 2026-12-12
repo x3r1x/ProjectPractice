@@ -22,7 +22,8 @@ JumpScare::JumpScare(const std::string& texturePath, const std::string& soundPat
     m_sprite.setScale({static_cast<float>(windowSize.x) / JUMPSCARE_FRAME_SIZE.x,
                        static_cast<float>(windowSize.y) / JUMPSCARE_FRAME_SIZE.y});
 
-    m_sound.setVolume(50);
+    m_sound.setVolume(JUMPSCARE_VOLUME);
+    m_sound.setSpatializationEnabled(false);
 }
 
 void JumpScare::Play() {

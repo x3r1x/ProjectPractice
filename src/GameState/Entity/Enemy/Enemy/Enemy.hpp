@@ -5,14 +5,24 @@
 #ifndef SFML_TEST_ENEMY_HPP
 #define SFML_TEST_ENEMY_HPP
 #pragma once
+#include <cstddef>
+
 #include <SFML/System/Vector2.hpp>
 
 #include "../../../ViewModule/EnemyView/EnemyView.hpp"
 #include "../../../ViewModule/JumpScare/JumpScare.hpp"
 #include "../EnemyType.hpp"
+#include "../EnemyVoiceConfig.hpp"
+
+class GameAudio;
 
 class Enemy
 {
+    const EnemyVoiceConfig *m_voiceConfig = nullptr;
+    std::size_t m_nextVoiceLine = 0;
+    float m_voiceDelayRemaining = 0.f;
+    bool m_isVoicePlaying = false;
+
 protected:
     sf::Vector2f m_position;
     sf::Vector2f m_velocity{0.0, 0.0};
@@ -31,7 +41,7 @@ protected:
     virtual void UpdateBehavior(const EnemyContext &context, float deltaTime) = 0;
 
 public:
-    Enemy(sf::Vector2f spawnPosition, sf::IntRect zoneTiles, const std::string &spritePath,
+    Enemy(EnemyType type, sf::Vector2f spawnPosition, sf::IntRect zoneTiles, const std::string &spritePath,
           sf::Vector2i frameSize, sf::Vector2f scale, const std::string &soundPath,
           std::function<void()> onJumpScareEnd, const std::string &jumpScarePath,
           sf::Vector2u windowSize, float moveSpeed, bool useGravity,
@@ -39,6 +49,7 @@ public:
     virtual ~Enemy() = default;
 
     void Update(const EnemyContext &context, float deltaTime);
+    void UpdateVoice(GameAudio &audio, float deltaTime);
     void ClampToZone();
     virtual void CollideWithWall(bool hitRightWall);
 

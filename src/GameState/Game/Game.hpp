@@ -10,6 +10,7 @@
 #include <SFML/Audio/Music.hpp>
 
 #include "../../IState.hpp"
+#include "../Audio/GameAudio.hpp"
 #include "../CollisionHandler/CollisionHandler.hpp"
 #include "../Entity/Map/Map.hpp"
 #include "../Entity/Player/Player.hpp"
@@ -21,6 +22,7 @@ class Game : public IState
     Player m_player;
     Map m_map;
     std::vector<std::unique_ptr<Enemy>> m_enemies;
+    GameAudio m_audio;
     View m_view;
     CollisionHandler m_collisionHandler;
 

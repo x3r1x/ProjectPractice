@@ -12,7 +12,7 @@
 
 FuntimeFreddy::FuntimeFreddy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                              std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Funtime Freddy.png", FUNTIME_FREDDY_FRAME_SIZE,
+    : Enemy(EnemyType::FuntimeFreddy, spawnPosition, zoneTiles, "../assets/png/Funtime Freddy.png", FUNTIME_FREDDY_FRAME_SIZE,
             FUNTIME_FREDDY_SCALE, "../assets/sounds/Funtime Freddy Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/FuntimeFreddyJumpScare.png", windowSize,
             FUNTIME_FREDDY_MOVE_SPEED, true, ENEMY_ANIMATION_FRAME_DURATION)
@@ -37,7 +37,7 @@ void FuntimeFreddy::UpdateBehavior(const EnemyContext &context, float)
 
 BonBon::BonBon(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Bon Bon.png", BONBON_FRAME_SIZE, BONBON_SCALE,
+    : Enemy(EnemyType::BonBon, spawnPosition, zoneTiles, "../assets/png/Bon Bon.png", BONBON_FRAME_SIZE, BONBON_SCALE,
             "../assets/sounds/Balora Jumpscare Sound.mp3", std::move(onJumpScareEnd),
             "../assets/png/BonBonJumpScare.png", windowSize, FUNTIME_FREDDY_MOVE_SPEED, true,
             ENEMY_ANIMATION_FRAME_DURATION)
@@ -67,7 +67,7 @@ void BonBon::UpdateBehavior(const EnemyContext &context, const float deltaTime)
 
 Balora::Balora(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Balora.png", BALORA_FRAME_SIZE, BALORA_SCALE,
+    : Enemy(EnemyType::Balora, spawnPosition, zoneTiles, "../assets/png/Balora.png", BALORA_FRAME_SIZE, BALORA_SCALE,
             "../assets/sounds/Balora Jumpscare Sound.mp3", std::move(onJumpScareEnd),
             "../assets/png/BaloraJumpScare.png", windowSize, FUNTIME_FREDDY_MOVE_SPEED, true,
             ENEMY_ANIMATION_FRAME_DURATION)
@@ -91,7 +91,7 @@ void Balora::UpdateBehavior(const EnemyContext &context, float)
 
 ElecroBab::ElecroBab(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                      std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Electrobab.png", ELECTROBAB_FRAME_SIZE,
+    : Enemy(EnemyType::ElecroBab, spawnPosition, zoneTiles, "../assets/png/Electrobab.png", ELECTROBAB_FRAME_SIZE,
             ELECTROBAB_SCALE, "../assets/sounds/Bidybab Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/ElectroBabJumpScare.png", windowSize,
             FUNTIME_FREDDY_MOVE_SPEED, false, ENEMY_ANIMATION_FRAME_DURATION),
@@ -119,7 +119,7 @@ void ElecroBab::UpdateBehavior(const EnemyContext &context, const float deltaTim
 
 BidyBab::BidyBab(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                  std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Bidybab.png", BIDYBAB_FRAME_SIZE,
+    : Enemy(EnemyType::BidyBab, spawnPosition, zoneTiles, "../assets/png/Bidybab.png", BIDYBAB_FRAME_SIZE,
             BIDYBAB_SCALE, "../assets/sounds/Bidybab Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/BidyBabJumpScare.png", windowSize,
             FUNTIME_FREDDY_MOVE_SPEED, true, ENEMY_ANIMATION_FRAME_DURATION)
@@ -151,7 +151,7 @@ void BidyBab::UpdateBehavior(const EnemyContext &context, float)
 
 FuntimeFoxy::FuntimeFoxy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                          std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Funtime Foxy.png", FUNTIME_FOXY_FRAME_SIZE,
+    : Enemy(EnemyType::FuntimeFoxy, spawnPosition, zoneTiles, "../assets/png/Funtime Foxy.png", FUNTIME_FOXY_FRAME_SIZE,
             FUNTIME_FOXY_SCALE, "../assets/sounds/Funtime Foxy Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/FuntimeFoxyJumpScare.png", windowSize,
             FUNTIME_FREDDY_MOVE_SPEED, true, ENEMY_ANIMATION_FRAME_DURATION)
@@ -196,7 +196,7 @@ void FuntimeFoxy::UpdateBehavior(const EnemyContext &context, const float deltaT
 // TODO: add jumpscare
 CircusBaby::CircusBaby(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                        std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
-    : Enemy(spawnPosition, zoneTiles, "../assets/png/Circus Baby.png", CIRCUS_BABY_FRAME_SIZE,
+    : Enemy(EnemyType::CircusBaby, spawnPosition, zoneTiles, "../assets/png/Circus Baby.png", CIRCUS_BABY_FRAME_SIZE,
             CIRCUS_BABY_SCALE, "../assets/sounds/Circus Baby Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/FuntimeFreddyJumpScare.png", windowSize,
             FUNTIME_FREDDY_MOVE_SPEED, true, ENEMY_ANIMATION_FRAME_DURATION)

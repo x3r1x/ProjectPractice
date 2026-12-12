@@ -23,6 +23,7 @@ StateManager::StateManager()
     if (m_menuTheme.openFromFile("../assets/ost/Main Menu Theme.mp3")) {
         m_menuTheme.setLooping(true);
         m_menuTheme.play();
+        m_menuTheme.setSpatializationEnabled(false);
     }
 }
 

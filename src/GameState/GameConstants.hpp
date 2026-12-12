@@ -85,6 +85,7 @@ constexpr auto EXIT_TEXT_OFFSET_RATIO = sf::Vector2f(0.5, 0.57);
 
 constexpr auto JUMPSCARE_FRAME_SIZE = sf::Vector2i(468, 264);
 constexpr int JUMPSCARE_FRAMES = 14508 / JUMPSCARE_FRAME_SIZE.x;
+constexpr float JUMPSCARE_VOLUME = 50.f;
 constexpr int JUMPSCARE_FPS = 24;
 constexpr float JUMPSCARE_FRAME_DURATION = 1.0 / JUMPSCARE_FPS;
 

@@ -48,8 +48,9 @@ GameLostState::GameLostState(sf::RenderWindow &window, std::function<void()> exi
 
     if (m_music.openFromFile("../assets/ost/Game Over Theme.mp3")) {
         m_music.setLooping(true);
-        m_music.setVolume(50.f);
+        m_music.setVolume(GAME_LOST_MUSIC_VOLUME);
         m_music.play();
+        m_music.setSpatializationEnabled(false);
     }
 }
 

@@ -4,13 +4,15 @@
 
 #include "Enemy.hpp"
 
+#include "../../../Audio/GameAudio.hpp"
+
 #include <cmath>
 #include <utility>
 
 #include "../../../GameConstants.hpp"
 #include "../EnemyConstants.hpp"
 
-Enemy::Enemy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
+Enemy::Enemy(const EnemyType type, const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
              const std::string &spritePath, const sf::Vector2i frameSize, const sf::Vector2f scale,
              const std::string &soundPath, std::function<void()> onJumpScareEnd,
              const std::string &jumpScarePath, const sf::Vector2u windowSize, const float moveSpeed,
@@ -21,6 +23,13 @@ Enemy::Enemy(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
 {
     m_view.SetPosition(m_position);
     ClampToZone();
+
+    const auto config = ENEMY_VOICE_CONFIGS.find(type);
+    if (config != ENEMY_VOICE_CONFIGS.end() && !config->second.lines.empty())
+    {
+        m_voiceConfig = &config->second;
+        m_voiceDelayRemaining = m_voiceConfig->lines.front().delayBeforeSeconds;
+    }
 }
 
 sf::FloatRect Enemy::GetZoneWorldBounds() const
@@ -139,6 +148,51 @@ void Enemy::CollideWithWall(const bool hitRightWall)
 EnemyView &Enemy::GetView()
 {
     return m_view;
+}
+
+void Enemy::UpdateVoice(GameAudio &audio, float deltaTime)
+{
+    if (!m_voiceConfig)
+    {
+        return;
+    }
+
+    if (m_isVoicePlaying)
+    {
+        if (audio.HasActiveVoice(*this))
+        {
+            audio.SetVoicePosition(*this, m_position);
+            return;
+        }
+        m_isVoicePlaying = false;
+        // This frame may still include part of the previous line.
+        deltaTime = 0.f;
+    }
+
+    const auto &config = *m_voiceConfig;
+    if (m_nextVoiceLine == config.lines.size())
+    {
+        if (!config.repeatDelaySeconds)
+        {
+            return;
+        }
+        m_nextVoiceLine = 0;
+        m_voiceDelayRemaining = *config.repeatDelaySeconds;
+    }
+
+    m_voiceDelayRemaining -= deltaTime;
+    if (m_voiceDelayRemaining > 0.f)
+    {
+        return;
+    }
+
+    const auto &line = config.lines[m_nextVoiceLine];
+    m_isVoicePlaying = audio.PlayVoice(*this, line.path, m_position, config.minDistanceInTiles);
+    ++m_nextVoiceLine;
+    if (m_nextVoiceLine < config.lines.size())
+    {
+        m_voiceDelayRemaining = config.lines[m_nextVoiceLine].delayBeforeSeconds;
+    }
 }
 
 JumpScare &Enemy::GetJumpScare()

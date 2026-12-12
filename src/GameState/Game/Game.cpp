@@ -21,6 +21,7 @@ Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
 
     if (m_music.openFromFile("../assets/ost/Night Theme.mp3"))
     {
+        m_music.setSpatializationEnabled(false);
         m_music.setLooping(true);
         m_music.play();
     }
@@ -28,6 +29,7 @@ Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
 
 void Game::SpawnEnemiesForCurrentRoom()
 {
+    m_audio.StopVoices();
     m_enemies.clear();
 
     for (const auto &spawn : m_map.GetEnemySpawns())
@@ -46,6 +48,7 @@ void Game::SpawnEnemiesForCurrentRoom()
 void Game::SetAppPause(const bool isPaused)
 {
     m_isAppPaused = isPaused;
+    m_audio.SetPaused(m_isAppPaused || m_isNoteOpen);
 }
 
 void Game::HandleEvent(const sf::Event &event)
@@ -72,6 +75,11 @@ void Game::HandleEvent(const sf::Event &event)
         return;
     }
 
+    if (m_map.GetRoom() != m_currentRoom)
+    {
+        m_audio.StopVoices();
+    }
+    m_audio.SetPaused(m_isAppPaused || m_isNoteOpen);
     m_view.SetIsShowingNote(m_isNoteOpen);
     m_view.SetNoteText(m_currentNoteText);
 }
@@ -107,9 +115,17 @@ void Game::Update(const float deltaTime)
 
     if (Enemy *caughtBy = m_collisionHandler.GetCollidingEnemy())
     {
+        m_audio.StopVoices();
+        GameAudio::SetListenerPosition(m_player.GetPosition());
         m_activeJumpScare = &caughtBy->GetJumpScare();
         m_activeJumpScare->Play();
         return;
+    }
+
+    GameAudio::SetListenerPosition(m_player.GetPosition());
+    for (auto &enemy : m_enemies)
+    {
+        enemy->UpdateVoice(m_audio, deltaTime);
     }
 
     m_view.UpdateCamera(m_player.GetPosition());

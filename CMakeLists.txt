@@ -7,6 +7,7 @@ find_package(SFML 3 COMPONENTS Graphics REQUIRED)
 find_package(SFML 3 COMPONENTS Graphics Window System Audio REQUIRED)
 
 add_executable(app src/main.cpp
+        src/GameState/Audio/GameAudio.cpp
         src/GameState/Game/Game.cpp
         src/GameState/Game/Game.hpp
         src/GameState/Entity/Player/Player.cpp
