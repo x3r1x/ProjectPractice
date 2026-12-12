@@ -156,11 +156,10 @@ void View::DrawObjects()
     }
 }
 
-void View::UpdateCamera(const sf::Vector2f playerPosition)
+void View::UpdateCamera(const sf::Vector2f playerPosition, const bool isFlashlightOn)
 {
     m_camera.Follow(playerPosition);
 
-    const bool isFlashlightOn = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
     const sf::Vector2i mousePixelPos = sf::Mouse::getPosition(m_window);
     const sf::Vector2f mouseWorldPos = m_window.mapPixelToCoords(mousePixelPos, m_camera.GetView());
 

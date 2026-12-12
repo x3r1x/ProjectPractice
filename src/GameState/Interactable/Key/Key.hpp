@@ -10,10 +10,11 @@
 
 class Key : public IInteractable
 {
+    bool m_isSpecial;
     bool m_isCollected = false;
 
 public:
-    explicit Key(sf::Vector2i position);
+    explicit Key(sf::Vector2i position, bool isSpecial = false);
 
     void Interact(InteractionContext &context) override;
     bool CanInteract() const override;

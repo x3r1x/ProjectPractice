@@ -18,9 +18,10 @@
 // p = platform
 // n = note
 // k = key
+// s = special key
 // l = left door
 // r = right door
-const std::vector TILE_ABBREVIATIONS = {'.', '#', 'p', 'n', 'N', 'k', 'K', 'l', 'r', 'L', 'R'};
+const std::vector TILE_ABBREVIATIONS = {'.', '#', 'p', 'n', 'N', 'k', 'K', 'l', 'r', 'L', 'R', 's'};
 
 Map::Map()
 {
@@ -139,9 +140,10 @@ void Map::ReadRoom(const char *structure)
             const TileType type = GetTileType(structure[j * m_width + i]);
             m_grid[j * m_width + i] = type;
 
-            if (type == TileType::Key)
+            if (type == TileType::Key || type == TileType::SpecialKey)
             {
-                m_interactableObjects.push_back(std::make_unique<Key>(sf::Vector2i{i, j}));
+                m_interactableObjects.push_back(
+                    std::make_unique<Key>(sf::Vector2i{i, j}, type == TileType::SpecialKey));
             }
         }
     }

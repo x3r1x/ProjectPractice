@@ -15,6 +15,7 @@ class CollisionHandler
     std::vector<std::unique_ptr<Enemy>> &m_enemies;
     Map &m_map;
     View &m_view;
+    GameAudio &m_audio;
 
     IInteractable *m_currentInteractable = nullptr;
 
@@ -30,7 +31,7 @@ class CollisionHandler
 
 public:
     CollisionHandler(Player &player, std::vector<std::unique_ptr<Enemy>> &enemies, Map &map,
-                     View &view);
+                     View &view, GameAudio &audio);
 
     void HandlePlayerMapCollision();
     void HandleEnemiesMapCollision() const;

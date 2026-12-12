@@ -4,6 +4,7 @@
 
 #include "Door.hpp"
 
+#include "../../Audio/GameAudio.hpp"
 #include "../../Entity/Map/Map.hpp"
 #include "../../Entity/Map/TileType.hpp"
 #include "../../Entity/Player/Player.hpp"
@@ -56,6 +57,7 @@ void Door::Interact(InteractionContext &context)
         const sf::Vector2i position = GetPosition();
         context.map.SetTile(position.x, position.y, TileType::LeftDoorOpen);
         context.map.SetTile(position.x + 1, position.y, TileType::RightDoorOpen);
+        context.audio.PlayEffect(GameSound::ClassicalDoor);
 
         return;
     }

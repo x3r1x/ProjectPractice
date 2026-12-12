@@ -12,8 +12,8 @@
 using namespace std;
 
 CollisionHandler::CollisionHandler(Player &player, std::vector<std::unique_ptr<Enemy>> &enemies,
-                                   Map &map, View &view)
-    : m_player(player), m_enemies(enemies), m_map(map), m_view(view)
+                                   Map &map, View &view, GameAudio &audio)
+    : m_player(player), m_enemies(enemies), m_map(map), m_view(view), m_audio(audio)
 {
 }
 
@@ -233,7 +233,7 @@ void CollisionHandler::Interact(bool &isNoteOpen, std::string &noteText)
     }
 
     const Room previousRoom = m_map.GetRoom();
-    InteractionContext context{m_player, m_map, m_view, isNoteOpen, noteText};
+    InteractionContext context{m_player, m_map, m_view, m_audio, isNoteOpen, noteText};
     m_currentInteractable->Interact(context);
 
     if (m_map.GetRoom() != previousRoom || !m_currentInteractable->CanInteract())

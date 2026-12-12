@@ -7,13 +7,16 @@
 #include <iostream>
 #include <utility>
 
+#include <SFML/Window/Mouse.hpp>
+
 #include "../Entity/Enemy/EnemyFactory/EnemyFactory.hpp"
 
 Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
            std::function<void()> onExitGame, std::function<void()> onPlayerDeath,
            std::function<void()> onGameEnd)
     : m_view(window, m_map.GetView(), m_player, m_map),
-      m_collisionHandler(m_player, m_enemies, m_map, m_view), m_currentRoom(m_map.GetRoom()),
+      m_collisionHandler(m_player, m_enemies, m_map, m_view, m_audio),
+      m_currentRoom(m_map.GetRoom()),
       m_onContinueGame(std::move(onContinueGame)), m_onExitGame(std::move(onExitGame)),
       m_onPlayerDeath(std::move(onPlayerDeath)), m_onGameEnd(std::move(onGameEnd))
 {
@@ -128,7 +131,14 @@ void Game::Update(const float deltaTime)
         enemy->UpdateVoice(m_audio, deltaTime);
     }
 
-    m_view.UpdateCamera(m_player.GetPosition());
+    const bool isFlashlightOn = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+    if (isFlashlightOn != m_isFlashlightOn)
+    {
+        m_isFlashlightOn = isFlashlightOn;
+        m_audio.PlayEffect(GameSound::Flashlight);
+    }
+
+    m_view.UpdateCamera(m_player.GetPosition(), m_isFlashlightOn);
 }
 
 void Game::Draw()

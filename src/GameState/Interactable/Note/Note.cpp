@@ -6,6 +6,7 @@
 
 #include <utility>
 
+#include "../../Audio/GameAudio.hpp"
 #include "../../Entity/Map/Map.hpp"
 #include "../../Entity/Map/TileType.hpp"
 #include "../../ViewModule/View/View.hpp"
@@ -31,6 +32,7 @@ void Note::Interact(InteractionContext &context)
     context.isNoteOpen = true;
     context.view.SetNoteText(m_text);
     context.view.SetIsShowingNote(true);
+    context.audio.PlayEffect(GameSound::Paper);
 }
 
 bool Note::CanInteract() const

@@ -13,6 +13,7 @@
 
 #include "../GameConstants.hpp"
 
+class GameAudio;
 class View;
 class Map;
 class Player;
@@ -22,6 +23,7 @@ struct InteractionContext
     Player &player;
     Map &map;
     View &view;
+    GameAudio &audio;
     bool &isNoteOpen;
     std::string &noteText;
 };

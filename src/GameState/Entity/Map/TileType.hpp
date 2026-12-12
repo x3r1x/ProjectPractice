@@ -20,12 +20,14 @@ enum class TileType : uint8_t
     LeftDoorClosed = 7,
     RightDoorClosed = 8,
     LeftDoorOpen = 9,
-    RightDoorOpen = 10
+    RightDoorOpen = 10,
+    SpecialKey = 11
 };
 
 static bool IsInteractable(const TileType type)
 {
-    return type == TileType::Note || type == TileType::Key || type == TileType::LeftDoorClosed ||
+    return type == TileType::Note || type == TileType::Key || type == TileType::SpecialKey ||
+           type == TileType::LeftDoorClosed ||
            type == TileType::RightDoorClosed || type == TileType::LeftDoorOpen ||
            type == TileType::RightDoorOpen;
 }

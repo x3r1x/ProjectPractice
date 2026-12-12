@@ -47,7 +47,7 @@ public:
     void DrawObjects();
     void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
     void DrawHud();
-    void UpdateCamera(sf::Vector2f playerPosition);
+    void UpdateCamera(sf::Vector2f playerPosition, bool isFlashlightOn);
 };
 
 #endif // SFML_TEST_VIEW_H

@@ -34,6 +34,7 @@ class Game : public IState
     std::function<void()> m_onPlayerDeath;
     std::function<void()> m_onGameEnd;
 
+    bool m_isFlashlightOn = false;
     bool m_isNoteOpen = false;
     bool m_isAppPaused = false;
     std::string m_currentNoteText;
