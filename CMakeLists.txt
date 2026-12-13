@@ -80,6 +80,10 @@ add_executable(app src/main.cpp
         src/GameState/Entity/Enemy/Ennard/Ennard.cpp
         src/GameState/Entity/Enemy/Ennard/Ennard.hpp
         src/GameState/Entity/Enemy/Ennard/EnnardConfig.hpp
+        src/GameState/Interactable/MetalDoor/MetalDoor.cpp
+        src/GameState/Interactable/MetalDoor/MetalDoor.hpp
+        src/GameState/Entity/Map/EnnardRoom/EnnardRoom.cpp
+        src/GameState/Entity/Map/EnnardRoom/EnnardRoom.hpp
 )
 target_link_libraries(app PRIVATE
         SFML::Graphics

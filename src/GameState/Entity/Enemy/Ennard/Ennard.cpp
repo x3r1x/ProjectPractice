@@ -11,6 +11,26 @@
 #include "../../../Audio/GameAudio.hpp"
 #include "../EnemyConstants.hpp"
 
+EnnardMovementSound GetEnnardMovementSound(const EnnardPosition position)
+{
+    switch (position)
+    {
+    case EnnardPosition::CAM_2:      return {ENNARD_PAN_LEFT, ENNARD_VOLUME_BRANCH};
+    case EnnardPosition::UNSEEN:     return {ENNARD_PAN_CENTER, ENNARD_VOLUME_BRANCH};
+    case EnnardPosition::CAM_3:      return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_BRANCH};
+    case EnnardPosition::CAM_4_FAR:  return {ENNARD_PAN_LEFT, ENNARD_VOLUME_APPROACH};
+    case EnnardPosition::CAM_5_FAR:  return {ENNARD_PAN_CENTER, ENNARD_VOLUME_APPROACH};
+    case EnnardPosition::CAM_6_FAR:  return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_APPROACH};
+    case EnnardPosition::CAM_4_DOOR: return {ENNARD_PAN_LEFT, ENNARD_VOLUME_DOOR};
+    case EnnardPosition::CAM_5_DOOR: return {ENNARD_PAN_CENTER, ENNARD_VOLUME_DOOR};
+    case EnnardPosition::CAM_6_DOOR: return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_DOOR};
+    case EnnardPosition::AT_ROOM:    return {ENNARD_PAN_CENTER, ENNARD_VOLUME_DOOR};
+    case EnnardPosition::SPAWN:
+    case EnnardPosition::CAM_1:      return {ENNARD_PAN_CENTER, ENNARD_VOLUME_START};
+    }
+    return {};
+}
+
 Ennard::Ennard()
 {
     m_secondsBeforeMovement = m_movementInterval;
@@ -34,30 +54,41 @@ void Ennard::PlayMovementSound(GameAudio &audio)
 
 void Ennard::TryMovement(GameAudio &audio)
 {
-    const int randomNumber = GenerateRandomNumber(0, ENNARD_MAX_AI);
+    if (GenerateRandomNumber(0, ENNARD_MAX_AI) < m_currentAI)
+        Move(audio);
+}
 
-    if (randomNumber < m_currentAI)
+DoorSide Ennard::GetThreatenedDoor() const
+{
+    switch (m_position)
     {
-        float randomPercentProbability = static_cast<float>(GenerateRandomNumber(0, 100)) / 100;
+    case EnnardPosition::CAM_4_DOOR:
+        return DoorSide::Left;
+    case EnnardPosition::CAM_5_DOOR:
+        return DoorSide::Front;
+    case EnnardPosition::CAM_6_DOOR:
+        return DoorSide::Right;
+    default:
+        return DoorSide::NoDoor;
+    }
+}
 
-        for (const auto &movement : ENNARD_MOVEMENTS.at(m_position))
+void Ennard::Move(GameAudio &audio)
+{
+    const auto &routes = ENNARD_MOVEMENTS.at(m_position);
+    float roll = static_cast<float>(GenerateRandomNumber(0, 100)) / 100.f;
+    for (const auto &movement : routes)
+    {
+        if (roll < movement.probability || &movement == &routes.back())
         {
-            if (randomPercentProbability < movement.probability)
-            {
-                m_position = movement.to;
-                std::cout << "Ennard position: " << static_cast<int>(movement.to) << std::endl;
-
-                const float randomProbability = static_cast<float>(GenerateRandomNumber(0, 101)) / 100;
-                if (!(randomProbability < ENNARD_SOUNDLESS_MOVEMENT_PROBABILITY && !m_isAggressive))
-                {
-                    PlayMovementSound(audio);
-                }
-
-                return;
-            }
-
-            randomPercentProbability -= movement.probability;
+            m_position = movement.to;
+            std::cout << "Ennard position: " << static_cast<int>(m_position) << std::endl;
+            const float soundRoll = static_cast<float>(GenerateRandomNumber(0, 100)) / 100.f;
+            if (m_isAggressive || soundRoll >= ENNARD_SOUNDLESS_MOVEMENT_PROBABILITY)
+                PlayMovementSound(audio);
+            return;
         }
+        roll -= movement.probability;
     }
 }
 
@@ -117,18 +148,36 @@ void Ennard::EndNight(GameAudio &audio)
     audio.PlayGlobalVoice(ENNARD_END_VOICE_PATH, ENNARD_VOICE_VOLUME);
 }
 
-void Ennard::Update(const float elapsedTime, GameAudio &audio)
+void Ennard::Update(const float elapsedTime, GameAudio &audio, bool threatenedDoorClosed)
 {
-    if (m_nightEnded)
+    if (m_nightEnded || m_position == EnnardPosition::AT_ROOM)
+    {
         return;
+    }
 
     UpdateVoice(elapsedTime, audio);
 
     m_secondsBeforeMovement -= elapsedTime;
 
-    if (m_secondsBeforeMovement <= 0)
+    if (m_secondsBeforeMovement > 0.f)
+    {
+        return;
+    }
+
+    if (GetThreatenedDoor() != DoorSide::NoDoor)
+    {
+        if (!threatenedDoorClosed)
+        {
+            m_position = EnnardPosition::AT_ROOM;
+            return;
+        }
+        // Door routes are retreats and do not require another AI roll.
+        Move(audio);
+    }
+    else
     {
         TryMovement(audio);
-        m_secondsBeforeMovement = m_movementInterval;
     }
+
+    m_secondsBeforeMovement = m_movementInterval;
 }

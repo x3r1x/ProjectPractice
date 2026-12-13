@@ -4,6 +4,7 @@
 
 #include "View.hpp"
 
+#include <algorithm>
 #include <iostream>
 
 #include "../../Entity/Player/Player.hpp"
@@ -164,4 +165,58 @@ void View::UpdateCamera(const sf::Vector2f playerPosition, const bool isFlashlig
     const sf::Vector2f mouseWorldPos = m_window.mapPixelToCoords(mousePixelPos, m_camera.GetView());
 
     m_fogOfWar.Update(playerPosition, isFlashlightOn, mouseWorldPos);
+}
+void View::DrawMetalDoors(const std::array<MetalDoor, 3> &doors, DoorSide threat)
+{
+    const auto panel = [this](float x, float y, float width, float height, sf::Color color)
+    {
+        sf::RectangleShape shape({width, height});
+        shape.setPosition({x, y});
+        shape.setFillColor(color);
+        m_window.draw(shape);
+    };
+
+    for (const auto &door : doors)
+    {
+        const auto side = door.GetDoorSide();
+        const float x = (2.f + 3.f * static_cast<int>(side)) * TILE_SIZE;
+        const float y = (side == DoorSide::Front ? 2.f : 4.f) * TILE_SIZE;
+        const float width = 2.f * TILE_SIZE;
+        const float height = 3.f * TILE_SIZE;
+        const bool closed = door.GetIsClosed();
+        panel(x - 7, y - 14, width + 14, height + 20, {38, 45, 54});
+        panel(x, y, width, height, {6, 9, 14});
+        for (int i = 0; i < (closed ? 10 : 1); ++i)
+        {
+            const float top = y + i * height / 10;
+            panel(x, top, width, height / 10 - 1, {91, 104, 119});
+            panel(x, top, width, 2, {154, 164, 174});
+        }
+        panel(x + 3, y - 10, width - 6, 5, threat == side ? sf::Color(255, 58, 46)
+                                                        : sf::Color(67, 83, 91));
+    }
+}
+
+void View::DrawDoorStatus(const std::array<MetalDoor, 3> &doors)
+{
+    const auto screen = m_window.getDefaultView().getSize();
+    const float spacing = std::min(210.f, screen.x / 3.f);
+    constexpr std::array labels{"1  LEFT", "2  FRONT", "3  RIGHT"};
+    for (const auto &door : doors)
+    {
+        const auto side = door.GetDoorSide();
+        const auto label = labels.at(static_cast<std::size_t>(side));
+        const bool closed = door.GetIsClosed();
+        const float center = screen.x / 2 + (static_cast<int>(side) - 1) * spacing;
+        sf::RectangleShape plate({spacing - 8, 36});
+        plate.setPosition({center - spacing / 2 + 4, screen.y - 56});
+        plate.setFillColor({14, 19, 26, 235});
+        m_window.draw(plate);
+
+        sf::Text text(m_pauseFont, std::string(label) + (closed ? "  CLOSED" : "  OPEN"), 16);
+        text.setFillColor(closed ? sf::Color(105, 229, 193) : sf::Color(255, 194, 101));
+        text.setOrigin(text.getLocalBounds().getCenter());
+        text.setPosition({center, screen.y - 38});
+        m_window.draw(text);
+    }
 }

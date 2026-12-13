@@ -34,9 +34,14 @@ void Game::SpawnEnemiesForCurrentRoom()
 {
     m_audio.StopVoices();
     m_enemies.clear();
-    m_ennard.reset();
+    m_ennardRoom.reset();
+    m_ennardJumpScare.reset();
     if (m_currentRoom == Room::Ennard)
-        m_ennard.emplace();
+    {
+        m_ennardRoom = std::make_unique<EnnardRoom>();
+        m_ennardJumpScare = std::make_unique<JumpScare>(
+            ENNARD_JUMPSCARE_TEXTURE, ENNARD_JUMPSCARE_SOUND, m_view.GetWindow().getSize(), m_onPlayerDeath);
+    }
 
     for (const auto &spawn : m_map.GetEnemySpawns())
     {
@@ -73,6 +78,29 @@ void Game::HandleEvent(const sf::Event &event)
         return;
     }
 
+    if (m_activeJumpScare)
+        return;
+
+    if (m_ennardRoom && m_map.GetRoom() == Room::Ennard && !m_isNoteOpen)
+    {
+        if (const auto *key = event.getIf<sf::Event::KeyPressed>())
+        {
+            DoorSide side = DoorSide::NoDoor;
+            switch (key->code)
+            {
+            case sf::Keyboard::Key::Num1: side = DoorSide::Left; break;
+            case sf::Keyboard::Key::Num2: side = DoorSide::Front; break;
+            case sf::Keyboard::Key::Num3: side = DoorSide::Right; break;
+            default: break;
+            }
+            if (side != DoorSide::NoDoor)
+            {
+                m_ennardRoom->ToggleDoor(side, m_audio);
+                return;
+            }
+        }
+    }
+
     EventListener::HandleEvents(event, m_collisionHandler, m_isNoteOpen, m_currentNoteText);
 
     if (m_map.GetRoom() != m_currentRoom)
@@ -103,9 +131,16 @@ void Game::Update(const float deltaTime)
         return;
     }
 
-    if (m_ennard)
+    if (m_ennardRoom)
     {
-        m_ennard->Update(deltaTime, m_audio);
+        m_ennardRoom->Update(deltaTime, m_audio);
+        if (m_ennardRoom->HasEnteredRoom())
+        {
+            m_audio.StopVoices();
+            m_activeJumpScare = m_ennardJumpScare.get();
+            m_activeJumpScare->Play();
+            return;
+        }
     }
 
     EventListener::HandleInput(m_player, deltaTime);
@@ -146,8 +181,12 @@ void Game::Update(const float deltaTime)
 void Game::Draw()
 {
     m_view.DrawObjects();
+    if (m_ennardRoom)
+        m_view.DrawMetalDoors(m_ennardRoom->GetDoors(), m_ennardRoom->GetThreatenedDoor());
     m_view.DrawFogAndEntities(m_player, m_enemies);
-    m_view.DrawHud();                               
+    m_view.DrawHud();
+    if (m_ennardRoom)
+        m_view.DrawDoorStatus(m_ennardRoom->GetDoors());
 
     if (m_isAppPaused)
     {

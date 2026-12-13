@@ -99,3 +99,5 @@ constexpr float FLASHLIGHT_TRANSPARENT_ANGLE_DEG = 10;
 constexpr int FLASHLIGHT_RAY_COUNT = 100;
 constexpr float FLASHLIGHT_RAY_STEP = 3;
 constexpr float FLASHLIGHT_FADE_DISTANCE = 1400;
+
+constexpr int ENNARD_ROOM_DOORS_AMOUNT = 3;

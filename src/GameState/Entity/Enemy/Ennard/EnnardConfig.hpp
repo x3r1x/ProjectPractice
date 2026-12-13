@@ -40,25 +40,7 @@ struct EnnardMovementSound
     float volume;
 };
 
-inline EnnardMovementSound GetEnnardMovementSound(const EnnardPosition position)
-{
-    switch (position)
-    {
-    case EnnardPosition::CAM_2:      return {ENNARD_PAN_LEFT, ENNARD_VOLUME_BRANCH};
-    case EnnardPosition::UNSEEN:     return {ENNARD_PAN_CENTER, ENNARD_VOLUME_BRANCH};
-    case EnnardPosition::CAM_3:      return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_BRANCH};
-    case EnnardPosition::CAM_4_FAR:  return {ENNARD_PAN_LEFT, ENNARD_VOLUME_APPROACH};
-    case EnnardPosition::CAM_5_FAR:  return {ENNARD_PAN_CENTER, ENNARD_VOLUME_APPROACH};
-    case EnnardPosition::CAM_6_FAR:  return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_APPROACH};
-    case EnnardPosition::CAM_4_DOOR: return {ENNARD_PAN_LEFT, ENNARD_VOLUME_DOOR};
-    case EnnardPosition::CAM_5_DOOR: return {ENNARD_PAN_CENTER, ENNARD_VOLUME_DOOR};
-    case EnnardPosition::CAM_6_DOOR: return {ENNARD_PAN_RIGHT, ENNARD_VOLUME_DOOR};
-    case EnnardPosition::AT_ROOM:    return {ENNARD_PAN_CENTER, ENNARD_VOLUME_DOOR};
-    case EnnardPosition::SPAWN:
-    case EnnardPosition::CAM_1:      return {ENNARD_PAN_CENTER, ENNARD_VOLUME_START};
-    }
-    return {};
-}
+EnnardMovementSound GetEnnardMovementSound(EnnardPosition position);
 
 struct EnnardMovement
 {

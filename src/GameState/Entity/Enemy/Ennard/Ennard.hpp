@@ -5,6 +5,7 @@
 #ifndef SFML_TEST_ENNARD_HPP
 #define SFML_TEST_ENNARD_HPP
 #include <cstddef>
+#include "../../../Interactable/MetalDoor/MetalDoor.hpp"
 #include "../EnemyConstants.hpp"
 #include "EnnardConfig.hpp"
 
@@ -28,6 +29,7 @@ class Ennard
 
     void UpdateVoice(float elapsedTime, GameAudio &audio);
     void PlayMovementSound(GameAudio &audio);
+    void Move(GameAudio &audio);
     void TryMovement(GameAudio &audio);
 public:
     Ennard();
@@ -37,8 +39,9 @@ public:
 
     EnnardPosition GetPosition() const;
 
+    DoorSide GetThreatenedDoor() const;
     void EndNight(GameAudio &audio);
-    void Update(float elapsedTime, GameAudio &audio);
+    void Update(float elapsedTime, GameAudio &audio, bool threatenedDoorClosed);
 
 };
 

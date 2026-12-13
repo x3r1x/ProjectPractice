@@ -5,7 +5,9 @@
 #ifndef SFML_TEST_VIEW_H
 #define SFML_TEST_VIEW_H
 #pragma once
+#include <array>
 #include <vector>
+#include "../../Interactable/MetalDoor/MetalDoor.hpp"
 
 #include "../../Entity/Enemy/Enemy/Enemy.hpp"
 #include "../Camera/Camera.hpp"
@@ -45,6 +47,8 @@ public:
     bool IsContinueClicked(const sf::Event &event) const;
 
     void DrawObjects();
+    void DrawMetalDoors(const std::array<MetalDoor, 3> &doors, DoorSide threat);
+    void DrawDoorStatus(const std::array<MetalDoor, 3> &doors);
     void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
     void DrawHud();
     void UpdateCamera(sf::Vector2f playerPosition, bool isFlashlightOn);

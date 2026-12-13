@@ -93,6 +93,8 @@ constexpr auto CIRCUS_BABY_SCALE = sf::Vector2f(0.6, 0.6);
 
 constexpr auto ENNARD_END_VOICE_PATH = "../assets/sounds/voicelines/Ennard/end.mp3";
 constexpr float ENNARD_VOICE_VOLUME = 100.f;
+constexpr auto ENNARD_JUMPSCARE_TEXTURE = "../assets/png/EnnardJumpScare.png";
+constexpr auto ENNARD_JUMPSCARE_SOUND = "../assets/sounds/Ennard Jumpscare Sound.mp3";
 constexpr int ENNARD_START_AI = 20;
 constexpr int ENNARD_MAX_AI = 20;
 constexpr float ENNARD_SOUNDLESS_MOVEMENT_PROBABILITY = 0.3;
