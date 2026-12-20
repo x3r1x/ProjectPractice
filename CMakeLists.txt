@@ -16,6 +16,9 @@ add_executable(app src/main.cpp
         src/GameState/Entity/Map/Map.hpp
         src/GameState/GameConstants.hpp
         src/GameState/ViewModule/View/View.cpp
+        src/GameState/ViewModule/SecurityCameraView/SecurityCameraView.cpp
+        src/GameState/ViewModule/SecurityCameraView/SecurityCameraView.hpp
+        src/GameState/ViewModule/SecurityCameraView/SecurityCameraConstants.hpp
         src/GameState/ViewModule/View/View.hpp
         src/GameState/ViewModule/IDrawable.hpp
         src/GameState/ViewModule/PlayerView/PlayerView.cpp
@@ -82,6 +85,8 @@ add_executable(app src/main.cpp
         src/GameState/Entity/Enemy/Ennard/EnnardConfig.hpp
         src/GameState/Interactable/MetalDoor/MetalDoor.cpp
         src/GameState/Interactable/MetalDoor/MetalDoor.hpp
+        src/GameState/Interactable/CameraStand/CameraStand.hpp
+        src/GameState/Interactable/CameraStand/CameraStand.cpp
         src/GameState/Entity/Map/EnnardRoom/EnnardRoom.cpp
         src/GameState/Entity/Map/EnnardRoom/EnnardRoom.hpp
 )

@@ -16,9 +16,9 @@ Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
            std::function<void()> onGameEnd)
     : m_view(window, m_map.GetView(), m_player, m_map),
       m_collisionHandler(m_player, m_enemies, m_map, m_view, m_audio),
-      m_currentRoom(m_map.GetRoom()),
-      m_onContinueGame(std::move(onContinueGame)), m_onExitGame(std::move(onExitGame)),
-      m_onPlayerDeath(std::move(onPlayerDeath)), m_onGameEnd(std::move(onGameEnd))
+      m_currentRoom(m_map.GetRoom()), m_onContinueGame(std::move(onContinueGame)),
+      m_onExitGame(std::move(onExitGame)), m_onPlayerDeath(std::move(onPlayerDeath)),
+      m_onGameEnd(std::move(onGameEnd))
 {
     SpawnEnemiesForCurrentRoom();
 
@@ -34,13 +34,14 @@ void Game::SpawnEnemiesForCurrentRoom()
 {
     m_audio.StopVoices();
     m_enemies.clear();
-    m_ennardRoom.reset();
+    m_monitor.reset();
     m_ennardJumpScare.reset();
     if (m_currentRoom == Room::Ennard)
     {
-        m_ennardRoom = std::make_unique<EnnardRoom>();
-        m_ennardJumpScare = std::make_unique<JumpScare>(
-            ENNARD_JUMPSCARE_TEXTURE, ENNARD_JUMPSCARE_SOUND, m_view.GetWindow().getSize(), m_onPlayerDeath);
+        m_monitor = std::make_unique<SecurityCameraView>(m_view.GetWindow());
+        m_ennardJumpScare =
+            std::make_unique<JumpScare>(ENNARD_JUMPSCARE_TEXTURE, ENNARD_JUMPSCARE_SOUND,
+                                        m_view.GetWindow().getSize(), m_onPlayerDeath);
     }
 
     for (const auto &spawn : m_map.GetEnemySpawns())
@@ -81,24 +82,10 @@ void Game::HandleEvent(const sf::Event &event)
     if (m_activeJumpScare)
         return;
 
-    if (m_ennardRoom && m_map.GetRoom() == Room::Ennard && !m_isNoteOpen)
+    auto *ennardRoom = m_map.GetEnnardRoom();
+    if (ennardRoom && ennardRoom->GetCameraStand().IsOpen() && m_monitor)
     {
-        if (const auto *key = event.getIf<sf::Event::KeyPressed>())
-        {
-            DoorSide side = DoorSide::NoDoor;
-            switch (key->code)
-            {
-            case sf::Keyboard::Key::Num1: side = DoorSide::Left; break;
-            case sf::Keyboard::Key::Num2: side = DoorSide::Front; break;
-            case sf::Keyboard::Key::Num3: side = DoorSide::Right; break;
-            default: break;
-            }
-            if (side != DoorSide::NoDoor)
-            {
-                m_ennardRoom->ToggleDoor(side, m_audio);
-                return;
-            }
-        }
+        m_monitor->HandleEvent(event);
     }
 
     EventListener::HandleEvents(event, m_collisionHandler, m_isNoteOpen, m_currentNoteText);
@@ -131,14 +118,21 @@ void Game::Update(const float deltaTime)
         return;
     }
 
-    if (m_ennardRoom)
+    if (auto *ennardRoom = m_map.GetEnnardRoom())
     {
-        m_ennardRoom->Update(deltaTime, m_audio);
-        if (m_ennardRoom->HasEnteredRoom())
+        ennardRoom->Update(deltaTime, m_audio);
+        if (ennardRoom->HasEnteredRoom())
         {
             m_audio.StopVoices();
             m_activeJumpScare = m_ennardJumpScare.get();
             m_activeJumpScare->Play();
+            return;
+        }
+        const bool monitorOpen = ennardRoom->GetCameraStand().IsOpen();
+        m_monitor->Update(deltaTime, ennardRoom->GetEnnardPosition(), monitorOpen);
+        if (monitorOpen)
+        {
+            m_isFlashlightOn = false;
             return;
         }
     }
@@ -180,13 +174,22 @@ void Game::Update(const float deltaTime)
 
 void Game::Draw()
 {
-    m_view.DrawObjects();
-    if (m_ennardRoom)
-        m_view.DrawMetalDoors(m_ennardRoom->GetDoors(), m_ennardRoom->GetThreatenedDoor());
-    m_view.DrawFogAndEntities(m_player, m_enemies);
-    m_view.DrawHud();
-    if (m_ennardRoom)
-        m_view.DrawDoorStatus(m_ennardRoom->GetDoors());
+    auto *room = m_map.GetEnnardRoom();
+    if (room && m_monitor && room->GetCameraStand().IsOpen())
+    {
+        m_monitor->Draw(room->GetEnnardPosition());
+    }
+    else
+    {
+        m_view.DrawObjects();
+        if (room)
+        {
+            m_view.DrawEnnardRoom(*room);
+        }
+        m_view.DrawFogAndEntities(m_player, m_enemies);
+        m_map.GetView().DrawInteractionText(m_view.GetWindow());
+        m_view.DrawHud();
+    }
 
     if (m_isAppPaused)
     {

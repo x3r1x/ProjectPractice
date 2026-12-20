@@ -10,10 +10,12 @@
 #include "../../Interactable/IInteractable.h"
 #include "../../ViewModule/MapView/MapView.hpp"
 #include "Room.hpp"
+#include "EnnardRoom/EnnardRoom.hpp"
 #include "TileType.hpp"
 
 class Map
 {
+    std::unique_ptr<EnnardRoom> m_ennardRoom;
     Room m_room = Room::Main;
 
     std::vector<TileType> m_grid;
@@ -38,6 +40,7 @@ public:
 
     MapView &GetView();
     Room GetRoom() const;
+    EnnardRoom *GetEnnardRoom() const;
     void SetInteraction(bool canInteract);
     void SetInteractingObject(const IInteractable &interactable);
     TileType GetTile(float worldX, float worldY) const;

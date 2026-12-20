@@ -17,8 +17,11 @@
 #include "../MapView/MapView.hpp"
 
 class Player;
+class EnnardRoom;
 class View
 {
+    sf::Texture m_metalDoorTexture;
+    sf::Texture m_cameraStandTexture;
     sf::Font m_pauseFont;
     sf::Text m_pauseText;
     sf::Text m_continueText;
@@ -47,8 +50,7 @@ public:
     bool IsContinueClicked(const sf::Event &event) const;
 
     void DrawObjects();
-    void DrawMetalDoors(const std::array<MetalDoor, 3> &doors, DoorSide threat);
-    void DrawDoorStatus(const std::array<MetalDoor, 3> &doors);
+    void DrawEnnardRoom(EnnardRoom &room);
     void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
     void DrawHud();
     void UpdateCamera(sf::Vector2f playerPosition, bool isFlashlightOn);

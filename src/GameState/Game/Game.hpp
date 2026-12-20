@@ -18,6 +18,7 @@
 #include "../Entity/Player/Player.hpp"
 #include "../EventListener/EventListener.hpp"
 #include "../ViewModule/View/View.hpp"
+#include "../ViewModule/SecurityCameraView/SecurityCameraView.hpp"
 
 class Game : public IState
 {
@@ -25,7 +26,7 @@ class Game : public IState
     Map m_map;
     std::vector<std::unique_ptr<Enemy>> m_enemies;
     GameAudio m_audio;
-    std::unique_ptr<EnnardRoom> m_ennardRoom;
+    std::unique_ptr<SecurityCameraView> m_monitor;
     std::unique_ptr<JumpScare> m_ennardJumpScare;
     View m_view;
     CollisionHandler m_collisionHandler;

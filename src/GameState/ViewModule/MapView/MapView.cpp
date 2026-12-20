@@ -77,7 +77,10 @@ void MapView::Draw(sf::RenderWindow &window)
             window.draw(m_sprite);
         }
     }
+}
 
+void MapView::DrawInteractionText(sf::RenderWindow &window) const
+{
     if (m_canInteract)
     {
         window.draw(m_text);

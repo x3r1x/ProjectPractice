@@ -39,9 +39,9 @@ constexpr int MAIN_ROOM_HEIGHT = 41;
 constexpr auto MAIN_ROOM_FROM_CIRCUS_SPAWN_POSITION = sf::Vector2f(850.0, 1980.0);
 constexpr auto MAIN_ROOM_FROM_ELECTRICAL_SPAWN_POSITION = sf::Vector2f(500.0, 680.0);
 
-constexpr int ENNARD_ROOM_WIDTH = 12;
+constexpr int ENNARD_ROOM_WIDTH = 15;
 constexpr int ENNARD_ROOM_HEIGHT = 10;
-constexpr auto ENNARD_ROOM_SPAWN_POSITION = sf::Vector2f(300, 375);
+constexpr auto ENNARD_ROOM_SPAWN_POSITION = sf::Vector2f(100, 395);
 
 constexpr int CIRCUS_BABY_ROOM_WIDTH = 20;
 constexpr int CIRCUS_BABY_ROOM_HEIGHT = 16;
@@ -101,3 +101,7 @@ constexpr float FLASHLIGHT_RAY_STEP = 3;
 constexpr float FLASHLIGHT_FADE_DISTANCE = 1400;
 
 constexpr int ENNARD_ROOM_DOORS_AMOUNT = 3;
+constexpr int METAL_DOOR_HEIGHT = 2;
+constexpr int CAMERA_STAND_HEIGHT = 2;
+constexpr auto METAL_DOOR_TEXTURE = "../assets/png/MetalDoor.png";
+constexpr auto CAMERA_STAND_TEXTURE = "../assets/png/CameraStand.png";

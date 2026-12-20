@@ -7,6 +7,7 @@
 #include <array>
 
 #include "../../../GameConstants.hpp"
+#include "../../../Interactable/CameraStand/CameraStand.hpp"
 #include "../../../Interactable/MetalDoor/MetalDoor.hpp"
 #include "../../Enemy/Ennard/Ennard.hpp"
 
@@ -14,12 +15,16 @@ class EnnardRoom
 {
     Ennard m_ennard;
 
-    std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> m_doors{DoorSide::Left, DoorSide::Front, DoorSide::Right};
+    std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> m_doors;
+    CameraStand m_cameraStand;
 
 public:
-    const std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> &GetDoors() const;
+    EnnardRoom(sf::Vector2i left, sf::Vector2i front, sf::Vector2i right, sf::Vector2i monitor);
+
+    std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> &GetDoors();
+    CameraStand &GetCameraStand();
+    EnnardPosition GetEnnardPosition() const;
     DoorSide GetThreatenedDoor() const;
-    void ToggleDoor(DoorSide side, GameAudio &audio);
     void Update(float elapsedTime, GameAudio &audio);
     bool HasEnteredRoom() const;
 };

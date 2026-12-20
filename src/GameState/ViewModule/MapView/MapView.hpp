@@ -35,6 +35,7 @@ public:
     void SetInteractionPosition(sf::Vector2f position);
     void SetGrid(const std::vector<TileType> &grid);
 
+    void DrawInteractionText(sf::RenderWindow &window) const;
     void Draw(sf::RenderWindow &window) override;
 };
 

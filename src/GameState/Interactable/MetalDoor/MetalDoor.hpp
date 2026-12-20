@@ -5,6 +5,7 @@
 #ifndef SFML_TEST_METALDOOR_HPP
 #define SFML_TEST_METALDOOR_HPP
 #include <cstdint>
+#include "../IInteractable.h"
 
 enum class DoorSide: uint8_t
 {
@@ -14,13 +15,16 @@ enum class DoorSide: uint8_t
     NoDoor
 };
 
-class MetalDoor
+class MetalDoor : public IInteractable
 {
     bool m_isClosed = false;
     DoorSide m_side;
 
 public:
-    MetalDoor(DoorSide side);
+    MetalDoor(DoorSide side, sf::Vector2i position);
+    bool CanInteract() const override;
+    void Interact(InteractionContext &context) override;
+    sf::FloatRect GetBounds() const override;
 
     bool GetIsClosed() const;
     DoorSide GetDoorSide() const;

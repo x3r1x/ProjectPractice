@@ -7,15 +7,18 @@
 #include <algorithm>
 #include <iostream>
 
+#include "../../Entity/Map/EnnardRoom/EnnardRoom.hpp"
 #include "../../Entity/Player/Player.hpp"
 #include "../../GameConstants.hpp"
 #include "../Hud/Hud.hpp"
 
 constexpr auto FONT_PATH = "../assets/ttf/Jura-Bold.ttf";
 
-View::View(sf::RenderWindow &window, MapView &mapView, Player &player, Map& map)
+View::View(sf::RenderWindow &window, MapView &mapView, Player &player, Map &map)
     : m_pauseText(m_pauseFont), m_continueText(m_pauseFont), m_exitText(m_pauseFont),
-      m_hud(player, window.getSize()), m_fogOfWar(m_window.getSize(), FOG_VISION_RADIUS, FOG_TRASPARENT_RADIUS, map), m_window(window),
+      m_hud(player, window.getSize()),
+      m_fogOfWar(m_window.getSize(), FOG_VISION_RADIUS, FOG_TRASPARENT_RADIUS, map),
+      m_window(window),
       m_camera(window.getSize().x, window.getSize().y,
                sf::Vector2f(MAIN_ROOM_WIDTH * TILE_SIZE, MAIN_ROOM_HEIGHT * TILE_SIZE))
 {
@@ -166,57 +169,44 @@ void View::UpdateCamera(const sf::Vector2f playerPosition, const bool isFlashlig
 
     m_fogOfWar.Update(playerPosition, isFlashlightOn, mouseWorldPos);
 }
-void View::DrawMetalDoors(const std::array<MetalDoor, 3> &doors, DoorSide threat)
-{
-    const auto panel = [this](float x, float y, float width, float height, sf::Color color)
-    {
-        sf::RectangleShape shape({width, height});
-        shape.setPosition({x, y});
-        shape.setFillColor(color);
-        m_window.draw(shape);
-    };
 
-    for (const auto &door : doors)
+void View::DrawEnnardRoom(EnnardRoom &room)
+{
+    if (!m_metalDoorTexture.getSize().x && !m_metalDoorTexture.loadFromFile(METAL_DOOR_TEXTURE))
     {
-        const auto side = door.GetDoorSide();
-        const float x = (2.f + 3.f * static_cast<int>(side)) * TILE_SIZE;
-        const float y = (side == DoorSide::Front ? 2.f : 4.f) * TILE_SIZE;
-        const float width = 2.f * TILE_SIZE;
-        const float height = 3.f * TILE_SIZE;
-        const bool closed = door.GetIsClosed();
-        panel(x - 7, y - 14, width + 14, height + 20, {38, 45, 54});
-        panel(x, y, width, height, {6, 9, 14});
-        for (int i = 0; i < (closed ? 10 : 1); ++i)
+        return;
+    }
+    if (!m_cameraStandTexture.getSize().x &&
+        !m_cameraStandTexture.loadFromFile(CAMERA_STAND_TEXTURE))
+    {
+        return;
+    }
+
+    const auto doorSize = m_metalDoorTexture.getSize();
+    const sf::Vector2i frameSize{static_cast<int>(doorSize.x / 2), static_cast<int>(doorSize.y)};
+    sf::Sprite doorSprite(m_metalDoorTexture);
+    for (const auto &door : room.GetDoors())
+    {
+        const auto bounds = door.GetBounds();
+        const int offset = door.GetIsClosed() ? frameSize.x : 0;
+        doorSprite.setTextureRect({{offset, 0}, frameSize});
+        doorSprite.setScale({bounds.size.x / frameSize.x, bounds.size.y / frameSize.y});
+        doorSprite.setPosition(bounds.position);
+        m_window.draw(doorSprite);
+
+        if (room.GetThreatenedDoor() == door.GetDoorSide())
         {
-            const float top = y + i * height / 10;
-            panel(x, top, width, height / 10 - 1, {91, 104, 119});
-            panel(x, top, width, 2, {154, 164, 174});
+            sf::RectangleShape warning({bounds.size.x, 3.f});
+            warning.setFillColor(sf::Color::Red);
+            warning.setPosition(bounds.position);
+            m_window.draw(warning);
         }
-        panel(x + 3, y - 10, width - 6, 5, threat == side ? sf::Color(255, 58, 46)
-                                                        : sf::Color(67, 83, 91));
     }
-}
 
-void View::DrawDoorStatus(const std::array<MetalDoor, 3> &doors)
-{
-    const auto screen = m_window.getDefaultView().getSize();
-    const float spacing = std::min(210.f, screen.x / 3.f);
-    constexpr std::array labels{"1  LEFT", "2  FRONT", "3  RIGHT"};
-    for (const auto &door : doors)
-    {
-        const auto side = door.GetDoorSide();
-        const auto label = labels.at(static_cast<std::size_t>(side));
-        const bool closed = door.GetIsClosed();
-        const float center = screen.x / 2 + (static_cast<int>(side) - 1) * spacing;
-        sf::RectangleShape plate({spacing - 8, 36});
-        plate.setPosition({center - spacing / 2 + 4, screen.y - 56});
-        plate.setFillColor({14, 19, 26, 235});
-        m_window.draw(plate);
-
-        sf::Text text(m_pauseFont, std::string(label) + (closed ? "  CLOSED" : "  OPEN"), 16);
-        text.setFillColor(closed ? sf::Color(105, 229, 193) : sf::Color(255, 194, 101));
-        text.setOrigin(text.getLocalBounds().getCenter());
-        text.setPosition({center, screen.y - 38});
-        m_window.draw(text);
-    }
+    const auto bounds = room.GetCameraStand().GetBounds();
+    const auto size = m_cameraStandTexture.getSize();
+    sf::Sprite stand(m_cameraStandTexture);
+    stand.setPosition(bounds.position);
+    stand.setScale({bounds.size.x / size.x, bounds.size.y / size.y});
+    m_window.draw(stand);
 }

@@ -6,7 +6,13 @@
 
 #include "../../../Audio/GameAudio.hpp"
 
-const std::array<MetalDoor, 3> &EnnardRoom::GetDoors() const
+EnnardRoom::EnnardRoom(sf::Vector2i left, sf::Vector2i front, sf::Vector2i right, sf::Vector2i monitor)
+    : m_doors{{{DoorSide::Left, left}, {DoorSide::Front, front}, {DoorSide::Right, right}}},
+      m_cameraStand(monitor)
+{
+}
+
+std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> &EnnardRoom::GetDoors()
 {
     return m_doors;
 }
@@ -16,14 +22,9 @@ DoorSide EnnardRoom::GetThreatenedDoor() const
     return m_ennard.GetThreatenedDoor();
 }
 
-void EnnardRoom::ToggleDoor(DoorSide side, GameAudio &audio)
+CameraStand &EnnardRoom::GetCameraStand()
 {
-    if (side == DoorSide::NoDoor)
-        return;
-
-    auto &door = m_doors.at(static_cast<std::size_t>(side));
-    door.SetIsClosed(!door.GetIsClosed());
-    audio.PlayEffect(GameSound::MetalDoor);
+    return m_cameraStand;
 }
 
 void EnnardRoom::Update(float elapsedTime, GameAudio &audio)
@@ -36,4 +37,9 @@ void EnnardRoom::Update(float elapsedTime, GameAudio &audio)
 bool EnnardRoom::HasEnteredRoom() const
 {
     return m_ennard.GetPosition() == EnnardPosition::AT_ROOM;
+}
+
+EnnardPosition EnnardRoom::GetEnnardPosition() const
+{
+    return m_ennard.GetPosition();
 }

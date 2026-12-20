@@ -5,6 +5,9 @@
 #include "Map.hpp"
 
 #include <algorithm>
+#include <map>
+#include <stdexcept>
+#include <string_view>
 
 #include "../../CollisionHandler/CollisionType.hpp"
 #include "../../GameConstants.hpp"
@@ -44,57 +47,59 @@ void Map::ChangeToMainRoom()
     m_height = MAIN_ROOM_HEIGHT;
 
     // DOORS
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{9, 12}, Room::Electrical, ELECTRICAL_SPAWN_POSITION, true));
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{2, 39}, Room::Ennard, ENNARD_ROOM_SPAWN_POSITION, true));
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{16, 39}, Room::CircusBaby, CIRCUS_BABY_SPAWN_POSITION, true));
+    m_interactableObjects.push_back(std::make_unique<Door>(sf::Vector2i{9, 12}, Room::Electrical,
+                                                           ELECTRICAL_SPAWN_POSITION, true));
+    m_interactableObjects.push_back(std::make_unique<Door>(sf::Vector2i{2, 39}, Room::Ennard,
+                                                           ENNARD_ROOM_SPAWN_POSITION, true));
+    m_interactableObjects.push_back(std::make_unique<Door>(sf::Vector2i{16, 39}, Room::CircusBaby,
+                                                           CIRCUS_BABY_SPAWN_POSITION, true));
 
     // NOTES
     // left at spawn
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{6, 39}, "NOTE 1\nHey!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(sf::Vector2i{6, 39}, "NOTE 1\nHey!"));
 
     // right at spawn
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{13, 39}, "NOTE 2\nHello!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(sf::Vector2i{13, 39}, "NOTE 2\nHello!"));
 
     // left near spawn
     m_interactableObjects.push_back(
         std::make_unique<Note>(sf::Vector2i{1, 36}, "NOTE 3\nGoodbye!"));
 
     // right near spawn
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{18, 36}, "NOTE 4\nBye!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(sf::Vector2i{18, 36}, "NOTE 4\nBye!"));
 
     // funtime freddy room
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{5, 1},
-                               "NOTE 5\nSay hello to Funtime Freddy,\nas well as his BonBon!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(
+        sf::Vector2i{5, 1}, "NOTE 5\nSay hello to Funtime Freddy,\nas well as his BonBon!"));
 
     // bidybab and electrobab room
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{14, 21},
-                               "NOTE 6\nSay hello to Bidybab and\nElectrobab duo!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(
+        sf::Vector2i{14, 21}, "NOTE 6\nSay hello to Bidybab and\nElectrobab duo!"));
 
     // ANIMATRONICS
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::FuntimeFreddy, {2, 8}, sf::IntRect({1, 1}, {5, 9})});
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::BonBon, {3, 15}, sf::IntRect({1, 11}, {5, 6})});
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::ElecroBab, {16, 14}, sf::IntRect({14, 11}, {5, 7})});
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::BidyBab, {16, 21}, sf::IntRect({14, 18}, {5, 4})});
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::Balora, {9, 32}, sf::IntRect({5, 25}, {10, 9})});
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::FuntimeFoxy, {3, 35}, sf::IntRect({1, 35}, {18, 5})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::FuntimeFreddy, {2, 8}, sf::IntRect({1, 1}, {5, 9})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::BonBon, {3, 15}, sf::IntRect({1, 11}, {5, 6})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::ElecroBab, {16, 14}, sf::IntRect({14, 11}, {5, 7})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::BidyBab, {16, 21}, sf::IntRect({14, 18}, {5, 4})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::Balora, {9, 32}, sf::IntRect({5, 25}, {10, 9})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::FuntimeFoxy, {3, 35}, sf::IntRect({1, 35}, {18, 5})});
+}
+
+EnnardRoom *Map::GetEnnardRoom() const
+{
+    return m_ennardRoom.get();
 }
 
 void Map::ChangeToEnnardRoom()
 {
     m_width = ENNARD_ROOM_WIDTH;
     m_height = ENNARD_ROOM_HEIGHT;
-
-    // DOORS
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{5, 8}, Room::Main, PLAYER_START_POSITION, false));
 }
 
 void Map::ChangeToCircusBabyRoom()
@@ -103,15 +108,16 @@ void Map::ChangeToCircusBabyRoom()
     m_height = CIRCUS_BABY_ROOM_HEIGHT;
 
     // DOORS
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{9, 14}, Room::Main, MAIN_ROOM_FROM_CIRCUS_SPAWN_POSITION, false));
+    m_interactableObjects.push_back(std::make_unique<Door>(
+        sf::Vector2i{9, 14}, Room::Main, MAIN_ROOM_FROM_CIRCUS_SPAWN_POSITION, false));
 
     // NOTES
     m_interactableObjects.push_back(
         std::make_unique<Note>(sf::Vector2i{11, 3}, "NOTE 7\nSay hello to CIIIIIRCUS BABY!"));
 
     // BABY
-    m_enemySpawns.push_back(EnemySpawnInfo{EnemyType::CircusBaby, {10, 6}, sf::IntRect({1, 1}, {18, 14})});
+    m_enemySpawns.push_back(
+        EnemySpawnInfo{EnemyType::CircusBaby, {10, 6}, sf::IntRect({1, 1}, {18, 14})});
 }
 
 void Map::ChangeToElectricalRoom()
@@ -120,24 +126,34 @@ void Map::ChangeToElectricalRoom()
     m_height = ELECTRICAL_ROOM_HEIGHT;
 
     // DOORS
-    m_interactableObjects.push_back(
-        std::make_unique<Door>(sf::Vector2i{1, 8}, Room::Main, MAIN_ROOM_FROM_ELECTRICAL_SPAWN_POSITION, false));
+    m_interactableObjects.push_back(std::make_unique<Door>(
+        sf::Vector2i{1, 8}, Room::Main, MAIN_ROOM_FROM_ELECTRICAL_SPAWN_POSITION, false));
 
     // NOTES
-    m_interactableObjects.push_back(
-        std::make_unique<Note>(sf::Vector2i{9, 2},
-                               "NOTE 8\nSome secrets are gonna be \nrevealed here...\nIdk which ones, so...\n\n\nCOMING SOON!"));
+    m_interactableObjects.push_back(std::make_unique<Note>(
+        sf::Vector2i{9, 2}, "NOTE 8\nSome secrets are gonna be \nrevealed here...\nIdk which ones, "
+                            "so...\n\n\nCOMING SOON!"));
 }
 
 void Map::ReadRoom(const char *structure)
 {
     m_grid.assign(m_width * m_height, TileType::Empty);
+    constexpr std::string_view markers = "awdm";
+    std::map<char, sf::Vector2i> positions;
 
     for (int i = 0; i < m_width; i++)
     {
         for (int j = 0; j < m_height; j++)
         {
-            const TileType type = GetTileType(structure[j * m_width + i]);
+            const char symbol = structure[j * m_width + i];
+            if (m_room == Room::Ennard && markers.find(symbol) != std::string_view::npos)
+            {
+                if (!positions.emplace(symbol, sf::Vector2i{i, j}).second)
+                    throw std::logic_error(std::string("Duplicate Ennard room marker: ") + symbol);
+                continue;
+            }
+
+            const TileType type = GetTileType(symbol);
             m_grid[j * m_width + i] = type;
 
             if (type == TileType::Key || type == TileType::SpecialKey)
@@ -146,6 +162,17 @@ void Map::ReadRoom(const char *structure)
                     std::make_unique<Key>(sf::Vector2i{i, j}, type == TileType::SpecialKey));
             }
         }
+    }
+
+    if (m_room == Room::Ennard)
+    {
+        for (const char marker : markers)
+        {
+            if (positions.count(marker) == 0)
+                throw std::logic_error(std::string("Missing Ennard room marker: ") + marker);
+        }
+        m_ennardRoom = std::make_unique<EnnardRoom>(positions.at('a'), positions.at('w'),
+                                                    positions.at('d'), positions.at('m'));
     }
 
     m_view.SetGrid(m_grid);
@@ -205,6 +232,7 @@ TileType Map::GetTile(const float worldX, const float worldY) const
 
 void Map::ChangeRoom(const Room room)
 {
+    m_ennardRoom.reset();
     m_interactableObjects.clear();
     m_enemySpawns.clear();
 
@@ -267,13 +295,29 @@ std::vector<sf::FloatRect> Map::GetNearbyCollidableTiles(const sf::FloatRect &bo
 
 IInteractable *Map::GetInteractableAt(const sf::FloatRect &bounds) const
 {
+    IInteractable *nearest = nullptr;
+    const auto consider = [&](IInteractable &object)
+    {
+        if (!object.CanInteract() || !bounds.findIntersection(object.GetBounds()))
+            return;
+
+        const auto center = bounds.getCenter();
+        if (!nearest || (center - object.GetBounds().getCenter()).lengthSquared() <
+                            (center - nearest->GetBounds().getCenter()).lengthSquared())
+            nearest = &object;
+    };
+
     for (const auto &object : m_interactableObjects)
     {
-        if (object->CanInteract() && bounds.findIntersection(object->GetBounds()))
-        {
-            return object.get();
-        }
+        consider(*object);
+        if (nearest && !m_ennardRoom)
+            return nearest;
     }
-
-    return nullptr;
+    if (m_ennardRoom)
+    {
+        for (auto &door : m_ennardRoom->GetDoors())
+            consider(door);
+        consider(m_ennardRoom->GetCameraStand());
+    }
+    return nearest;
 }

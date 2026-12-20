@@ -4,10 +4,30 @@
 
 #include "MetalDoor.hpp"
 
-MetalDoor::MetalDoor(const DoorSide side)
+#include "../../Audio/GameAudio.hpp"
+
+MetalDoor::MetalDoor(DoorSide side, sf::Vector2i position) : IInteractable(position), m_side(side)
 {
-    m_side = side;
 }
+
+bool MetalDoor::CanInteract() const
+{
+    return true;
+}
+
+void MetalDoor::Interact(InteractionContext &context)
+{
+    SetIsClosed(!m_isClosed);
+    context.audio.PlayEffect(GameSound::MetalDoor);
+}
+
+sf::FloatRect MetalDoor::GetBounds() const
+{
+    auto bounds = IInteractable::GetBounds();
+    bounds.size.y = METAL_DOOR_HEIGHT * TILE_SIZE;
+    return bounds;
+}
+
 
 bool MetalDoor::GetIsClosed() const
 {
