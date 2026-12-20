@@ -17,6 +17,11 @@ class EnnardRoom
 
     std::array<MetalDoor, ENNARD_ROOM_DOORS_AMOUNT> m_doors;
     CameraStand m_cameraStand;
+    double m_nightElapsed = 0.0;
+    double m_power = ENNARD_INITIAL_POWER;
+
+    int CountClosedDoors() const;
+    void UpdatePower(double elapsedTime, GameAudio &audio);
 
 public:
     EnnardRoom(sf::Vector2i left, sf::Vector2i front, sf::Vector2i right, sf::Vector2i monitor);
@@ -27,6 +32,10 @@ public:
     DoorSide GetThreatenedDoor() const;
     void Update(float elapsedTime, GameAudio &audio);
     bool HasEnteredRoom() const;
+    bool HasNightEnded() const;
+    double GetElapsedSeconds() const;
+    int GetPowerPercent() const;
+    int GetUsage() const;
 };
 
 #endif // SFML_TEST_ENNARDROOM_HPP

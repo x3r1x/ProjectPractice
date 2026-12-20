@@ -31,13 +31,14 @@ class Game : public IState
     View m_view;
     CollisionHandler m_collisionHandler;
 
+    double m_explorationElapsed = 0.0;
     Room m_currentRoom = Room::Main;
     JumpScare *m_activeJumpScare = nullptr;
 
     std::function<void()> m_onContinueGame;
     std::function<void()> m_onExitGame;
     std::function<void()> m_onPlayerDeath;
-    std::function<void()> m_onGameEnd;
+    std::function<void(bool)> m_onGameEnd;
 
     bool m_isFlashlightOn = false;
     bool m_isNoteOpen = false;
@@ -48,7 +49,7 @@ class Game : public IState
     void SpawnEnemiesForCurrentRoom();
 public:
     explicit Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
-                  std::function<void()> onExitGame, std::function<void()> onPlayerDeath, std::function<void()> onGameEnd);
+                  std::function<void()> onExitGame, std::function<void()> onPlayerDeath, std::function<void(bool)> onGameEnd);
 
     void SetAppPause(bool isPaused);
 

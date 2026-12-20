@@ -13,13 +13,22 @@ bool CameraStand::IsOpen() const
     return m_isOpen;
 }
 
+void CameraStand::PowerOff()
+{
+    m_hasPower = false;
+    m_isOpen = false;
+}
+
 bool CameraStand::CanInteract() const
 {
-    return true;
+    return m_hasPower;
 }
 
 void CameraStand::Interact(InteractionContext &)
 {
+    if (!CanInteract())
+        return;
+
     m_isOpen = !m_isOpen;
 }
 

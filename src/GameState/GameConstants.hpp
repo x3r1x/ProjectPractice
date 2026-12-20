@@ -105,3 +105,34 @@ constexpr int METAL_DOOR_HEIGHT = 2;
 constexpr int CAMERA_STAND_HEIGHT = 2;
 constexpr auto METAL_DOOR_TEXTURE = "../assets/png/MetalDoor.png";
 constexpr auto CAMERA_STAND_TEXTURE = "../assets/png/CameraStand.png";
+
+constexpr int NIGHT_START_HOUR = 22;
+constexpr int ENNARD_START_HOUR = 2;
+constexpr int NIGHT_END_HOUR = 6;
+constexpr double EXPLORATION_DURATION = 360.0;
+constexpr int EXPLORATION_HOURS = 24 - NIGHT_START_HOUR + ENNARD_START_HOUR;
+constexpr double EXPLORATION_SECONDS_PER_HOUR = EXPLORATION_DURATION / EXPLORATION_HOURS;
+constexpr int ENNARD_NIGHT_HOURS = NIGHT_END_HOUR - ENNARD_START_HOUR;
+constexpr double ENNARD_SECONDS_PER_HOUR = 60.0;
+constexpr double ENNARD_NIGHT_DURATION = ENNARD_NIGHT_HOURS * ENNARD_SECONDS_PER_HOUR;
+
+constexpr double ENNARD_INITIAL_POWER = 100.0;
+constexpr double ENNARD_BASE_DRAIN = 0.1;
+constexpr double ENNARD_DOOR_DRAIN = 0.3;
+constexpr double ENNARD_MONITOR_DRAIN = 0.2;
+constexpr int ENNARD_LOW_POWER = 20;
+
+constexpr auto NIGHT_HUD_SIZE = sf::Vector2f(290.f, 76.f);
+constexpr auto NIGHT_CLOCK_SIZE = sf::Vector2f(140.f, 40.f);
+constexpr float NIGHT_HUD_MARGIN = 20.f;
+constexpr float NIGHT_HUD_PADDING = 14.f;
+constexpr unsigned NIGHT_HUD_FONT_SIZE = 20;
+constexpr unsigned NIGHT_END_FONT_SIZE = 84;
+constexpr auto NIGHT_HUD_BACKGROUND = sf::Color(7, 10, 16, 215);
+constexpr auto NIGHT_HUD_NORMAL = sf::Color(124, 230, 186);
+constexpr auto NIGHT_HUD_WARNING = sf::Color(255, 188, 89);
+constexpr auto NIGHT_HUD_CRITICAL = sf::Color(255, 99, 92);
+constexpr auto NIGHT_HUD_INACTIVE = sf::Color(58, 64, 76);
+constexpr auto NIGHT_USAGE_BAR_SIZE = sf::Vector2f(24.f, 12.f);
+constexpr float NIGHT_USAGE_BAR_GAP = 4.f;
+constexpr int NIGHT_MAX_USAGE = ENNARD_ROOM_DOORS_AMOUNT + 2;

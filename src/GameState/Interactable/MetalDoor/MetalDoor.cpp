@@ -10,13 +10,22 @@ MetalDoor::MetalDoor(DoorSide side, sf::Vector2i position) : IInteractable(posit
 {
 }
 
+void MetalDoor::PowerOff()
+{
+    m_hasPower = false;
+    m_isClosed = false;
+}
+
 bool MetalDoor::CanInteract() const
 {
-    return true;
+    return m_hasPower;
 }
 
 void MetalDoor::Interact(InteractionContext &context)
 {
+    if (!CanInteract())
+        return;
+
     SetIsClosed(!m_isClosed);
     context.audio.PlayEffect(GameSound::MetalDoor);
 }
@@ -36,7 +45,7 @@ bool MetalDoor::GetIsClosed() const
 
 void MetalDoor::SetIsClosed(const bool isClosed)
 {
-    m_isClosed = isClosed;
+    m_isClosed = m_hasPower && isClosed;
 }
 
 DoorSide MetalDoor::GetDoorSide() const

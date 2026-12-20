@@ -51,6 +51,8 @@ public:
 
     void DrawObjects();
     void DrawEnnardRoom(EnnardRoom &room);
+    void DrawNightStatus(const EnnardRoom *room, double explorationElapsed);
+    void DrawNightComplete();
     void DrawFogAndEntities(Player &player, const std::vector<std::unique_ptr<Enemy>> &enemies);
     void DrawHud();
     void UpdateCamera(sf::Vector2f playerPosition, bool isFlashlightOn);

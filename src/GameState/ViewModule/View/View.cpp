@@ -210,3 +210,69 @@ void View::DrawEnnardRoom(EnnardRoom &room)
     stand.setScale({bounds.size.x / size.x, bounds.size.y / size.y});
     m_window.draw(stand);
 }
+
+void View::DrawNightStatus(const EnnardRoom *room, double explorationElapsed)
+{
+    const double hours = room ? ENNARD_START_HOUR + room->GetElapsedSeconds() / ENNARD_SECONDS_PER_HOUR
+                              : NIGHT_START_HOUR + explorationElapsed / EXPLORATION_SECONDS_PER_HOUR;
+    const int totalMinutes = static_cast<int>(hours * 60);
+    const int hour = totalMinutes / 60 % 24;
+    const int minute = totalMinutes % 60;
+    const std::string clock = std::to_string(hour % 12 == 0 ? 12 : hour % 12) +
+                              (minute < 10 ? ":0" : ":") + std::to_string(minute) +
+                              (hour < 12 ? " AM" : " PM");
+
+    m_window.setView(m_window.getDefaultView());
+    const auto screen = m_window.getView().getSize();
+    const auto size = room ? NIGHT_HUD_SIZE : NIGHT_CLOCK_SIZE;
+    const sf::Vector2f origin{screen.x - size.x - NIGHT_HUD_MARGIN, NIGHT_HUD_MARGIN};
+    sf::RectangleShape panel(size);
+    panel.setPosition(origin);
+    panel.setFillColor(NIGHT_HUD_BACKGROUND);
+    m_window.draw(panel);
+
+    const float right = origin.x + size.x - NIGHT_HUD_PADDING;
+    const float top = origin.y + NIGHT_HUD_PADDING / 2.f;
+    sf::Text text(m_pauseFont, clock, NIGHT_HUD_FONT_SIZE);
+    text.setPosition({right - text.getLocalBounds().size.x, top});
+    m_window.draw(text);
+    if (!room)
+        return;
+
+    const int power = room->GetPowerPercent();
+    text.setString("POWER  " + std::to_string(power) + "%");
+    text.setPosition({origin.x + NIGHT_HUD_PADDING, top});
+    text.setFillColor(power <= ENNARD_LOW_POWER ? NIGHT_HUD_CRITICAL : NIGHT_HUD_NORMAL);
+    m_window.draw(text);
+
+    text.setFillColor(sf::Color::White);
+    const float row = top + NIGHT_HUD_SIZE.y / 2.f;
+    text.setString(power > 0 ? "USAGE" : "POWER OUT");
+    text.setPosition({origin.x + NIGHT_HUD_PADDING, row});
+    m_window.draw(text);
+
+    if (power == 0)
+        return;
+
+    const int usage = room->GetUsage();
+    const float step = NIGHT_USAGE_BAR_SIZE.x + NIGHT_USAGE_BAR_GAP;
+    sf::RectangleShape bar(NIGHT_USAGE_BAR_SIZE);
+    for (int i = 0; i < NIGHT_MAX_USAGE; ++i)
+    {
+        const auto color = i < 2 ? NIGHT_HUD_NORMAL : i < 4 ? NIGHT_HUD_WARNING : NIGHT_HUD_CRITICAL;
+        bar.setFillColor(i < usage ? color : NIGHT_HUD_INACTIVE);
+        bar.setPosition({right - (NIGHT_MAX_USAGE - i) * step + NIGHT_USAGE_BAR_GAP,
+                         row + NIGHT_HUD_PADDING / 2.f});
+        m_window.draw(bar);
+    }
+}
+
+void View::DrawNightComplete()
+{
+    m_window.setView(m_window.getDefaultView());
+    m_window.clear(sf::Color::Black);
+    sf::Text time(m_pauseFont, std::to_string(NIGHT_END_HOUR) + " AM", NIGHT_END_FONT_SIZE);
+    time.setOrigin(time.getLocalBounds().getCenter());
+    time.setPosition(m_window.getView().getCenter());
+    m_window.draw(time);
+}

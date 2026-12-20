@@ -17,11 +17,13 @@ enum class DoorSide: uint8_t
 
 class MetalDoor : public IInteractable
 {
+    bool m_hasPower = true;
     bool m_isClosed = false;
     DoorSide m_side;
 
 public:
     MetalDoor(DoorSide side, sf::Vector2i position);
+    void PowerOff();
     bool CanInteract() const override;
     void Interact(InteractionContext &context) override;
     sf::FloatRect GetBounds() const override;

@@ -119,6 +119,19 @@ EnnardPosition Ennard::GetPosition() const
 void Ennard::UpdateVoice(float elapsedTime, GameAudio &audio)
 {
     const auto &lines = ENEMY_VOICE_CONFIGS.at(EnemyType::Ennard).lines;
+    constexpr auto elizabethIndex = ENNARD_ELIZABETH_FIRST_LINE - 1;
+    if (!m_isAggressive && m_nextVoiceLine >= elizabethIndex)
+        return;
+
+    if (m_isAggressive && m_nextVoiceLine <= elizabethIndex && elizabethIndex < lines.size())
+    {
+        audio.PlayGlobalVoice(lines[elizabethIndex].path, ENNARD_VOICE_VOLUME);
+        m_nextVoiceLine = elizabethIndex + 1;
+        m_voiceElapsed = 0.f;
+        m_isVoicePlaying = true;
+        return;
+    }
+
     if (m_nextVoiceLine >= lines.size() || audio.HasActiveGlobalVoice())
         return;
 
@@ -171,7 +184,6 @@ void Ennard::Update(const float elapsedTime, GameAudio &audio, bool threatenedDo
             m_position = EnnardPosition::AT_ROOM;
             return;
         }
-        // Door routes are retreats and do not require another AI roll.
         Move(audio);
     }
     else

@@ -13,7 +13,7 @@
 
 Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
            std::function<void()> onExitGame, std::function<void()> onPlayerDeath,
-           std::function<void()> onGameEnd)
+           std::function<void(bool)> onGameEnd)
     : m_view(window, m_map.GetView(), m_player, m_map),
       m_collisionHandler(m_player, m_enemies, m_map, m_view, m_audio),
       m_currentRoom(m_map.GetRoom()), m_onContinueGame(std::move(onContinueGame)),
@@ -83,6 +83,9 @@ void Game::HandleEvent(const sf::Event &event)
         return;
 
     auto *ennardRoom = m_map.GetEnnardRoom();
+    if (ennardRoom && ennardRoom->HasNightEnded())
+        return;
+
     if (ennardRoom && ennardRoom->GetCameraStand().IsOpen() && m_monitor)
     {
         m_monitor->HandleEvent(event);
@@ -121,6 +124,12 @@ void Game::Update(const float deltaTime)
     if (auto *ennardRoom = m_map.GetEnnardRoom())
     {
         ennardRoom->Update(deltaTime, m_audio);
+        if (ennardRoom->HasNightEnded())
+        {
+            if (!m_audio.HasActiveGlobalVoice())
+                m_onGameEnd(true);
+            return;
+        }
         if (ennardRoom->HasEnteredRoom())
         {
             m_audio.StopVoices();
@@ -133,6 +142,15 @@ void Game::Update(const float deltaTime)
         if (monitorOpen)
         {
             m_isFlashlightOn = false;
+            return;
+        }
+    }
+    else
+    {
+        m_explorationElapsed += deltaTime;
+        if (m_explorationElapsed >= EXPLORATION_DURATION)
+        {
+            m_onGameEnd(false);
             return;
         }
     }
@@ -175,7 +193,11 @@ void Game::Update(const float deltaTime)
 void Game::Draw()
 {
     auto *room = m_map.GetEnnardRoom();
-    if (room && m_monitor && room->GetCameraStand().IsOpen())
+    if (room && room->HasNightEnded())
+    {
+        m_view.DrawNightComplete();
+    }
+    else if (room && m_monitor && room->GetCameraStand().IsOpen())
     {
         m_monitor->Draw(room->GetEnnardPosition());
     }
@@ -190,6 +212,9 @@ void Game::Draw()
         m_map.GetView().DrawInteractionText(m_view.GetWindow());
         m_view.DrawHud();
     }
+
+    if (!room || !room->HasNightEnded())
+        m_view.DrawNightStatus(room, m_explorationElapsed);
 
     if (m_isAppPaused)
     {
