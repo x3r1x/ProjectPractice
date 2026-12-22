@@ -20,7 +20,10 @@ public:
 
 class BonBon : public Enemy
 {
-    float m_jumpTimer = 1.5f;
+    enum class Phase { Waiting, Jumping, OnBlock, Leaving };
+    Phase m_phase = Phase::Waiting;
+    float m_timer = 1.5f;
+    float m_exitDirection = 1.f;
 
 protected:
     void UpdateBehavior(const EnemyContext &context, float deltaTime) override;
@@ -42,13 +45,14 @@ public:
 
 class ElecroBab : public Enemy
 {
-    float m_baseY;
-    float m_phase = 0.0f;
+    float m_pauseRemaining = 0.f;
+    bool m_charged = false;
 
 protected:
     void UpdateBehavior(const EnemyContext &context, float deltaTime) override;
 
 public:
+    void CollideWithWall(bool hitRightWall) override;
     ElecroBab(sf::Vector2f spawnPosition, sf::IntRect zoneTiles,
               std::function<void()> onJumpScareEnd, sf::Vector2u windowSize);
 };
@@ -79,7 +83,8 @@ public:
 
 class CircusBaby : public Enemy
 {
-    float m_lungeTimer = 2.5f;
+    bool m_headingRight = true;
+    float m_waitRemaining = 0.f;
 
 protected:
     void UpdateBehavior(const EnemyContext &context, float deltaTime) override;

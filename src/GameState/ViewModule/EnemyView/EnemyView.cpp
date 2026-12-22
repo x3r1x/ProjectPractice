@@ -19,9 +19,17 @@ EnemyView::EnemyView(const std::string &texturePath, const sf::Vector2i frameSiz
     m_animator.Init(m_texture.getSize());
 }
 
+void EnemyView::SetTint(sf::Color color)
+{
+    color.a = m_sprite.getColor().a;
+    m_sprite.setColor(color);
+}
+
 void EnemyView::SetAlpha(const std::uint8_t alpha)
 {
-    m_sprite.setColor(sf::Color(255, 255, 255, alpha));
+    auto color = m_sprite.getColor();
+    color.a = alpha;
+    m_sprite.setColor(color);
 }
 
 sf::FloatRect EnemyView::GetBounds() const

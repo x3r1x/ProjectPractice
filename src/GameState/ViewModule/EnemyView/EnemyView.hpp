@@ -22,6 +22,7 @@ public:
     EnemyView(const std::string &texturePath, sf::Vector2i frameSize, sf::Vector2f scale,
               float frameDuration);
 
+    void SetTint(sf::Color color);
     void SetAlpha(std::uint8_t alpha);
 
     sf::FloatRect GetBounds() const;

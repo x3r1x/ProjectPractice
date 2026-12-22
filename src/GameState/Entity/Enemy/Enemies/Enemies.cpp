@@ -4,6 +4,7 @@
 
 #include "Enemies.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -21,18 +22,14 @@ FuntimeFreddy::FuntimeFreddy(const sf::Vector2f spawnPosition, const sf::IntRect
 
 void FuntimeFreddy::UpdateBehavior(const EnemyContext &context, float)
 {
-    const float dx = context.playerPosition.x - m_position.x;
-    const float dy = std::abs(context.playerPosition.y - m_position.y);
+    if (IsPlayerInZone(context.playerPosition) &&
+        std::abs(context.playerPosition.y - m_position.y) < 70.f)
+    {
+        m_velocity.x = context.playerPosition.x >= m_position.x ? m_moveSpeed : -m_moveSpeed;
+        return;
+    }
 
-    if (IsPlayerInZone(context.playerPosition) && dy < 70)
-    {
-        const float direction = dx >= 0 ? 1 : -1;
-        m_velocity.x = direction * (m_moveSpeed * 1);
-    }
-    else
-    {
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * m_moveSpeed;
-    }
+    m_velocity.x = m_facingRight ? 65.f : -65.f;
 }
 
 BonBon::BonBon(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
@@ -46,22 +43,68 @@ BonBon::BonBon(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
 
 void BonBon::UpdateBehavior(const EnemyContext &context, const float deltaTime)
 {
-    if (IsPlayerInZone(context.playerPosition))
-    {
-        const float direction = context.playerPosition.x >= m_position.x ? 1 : -1;
-        m_velocity.x = direction * m_moveSpeed;
+    const auto zone = GetZoneWorldBounds();
+    const float center = zone.getCenter().x;
+    const float blockTop = zone.position.y + zone.size.y - 2.f * TILE_SIZE;
+    const auto bounds = GetBounds();
+    const float feet = bounds.position.y + bounds.size.y;
+    const float dx = center - m_position.x;
 
-        m_jumpTimer -= deltaTime;
-        if (m_jumpTimer <= 0 && m_isGrounded)
-        {
-            m_velocity.y = -420;
-            m_isGrounded = false;
-            m_jumpTimer = 1.6;
-        }
-    }
-    else
+    switch (m_phase)
     {
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * (m_moveSpeed * 0.8f);
+    case Phase::Waiting:
+        m_velocity.x = 0.f;
+        if (!IsPlayerInZone(context.playerPosition) || context.playerPosition.y < blockTop - TILE_SIZE)
+        {
+            m_timer = 1.5f;
+            return;
+        }
+        m_timer -= deltaTime;
+        if (m_timer <= 0.f && m_isGrounded)
+        {
+            m_phase = Phase::Jumping;
+            m_useGravity = false;
+            m_isGrounded = false;
+        }
+        break;
+
+    case Phase::Jumping:
+    {
+        const float rise = std::max(0.f, feet - blockTop + EPSILON);
+        const float edge = (TILE_SIZE + bounds.size.x) / 2.f + 1.f;
+        const float travel = rise > EPSILON ? dx - std::copysign(edge, dx) : dx;
+        if (deltaTime > 0.f)
+        {
+            m_velocity.x = std::clamp(travel / deltaTime, -165.f, 165.f);
+            m_velocity.y = -std::min(rise / deltaTime, std::sqrt(2.f * PLAYER_GRAVITY * rise));
+        }
+        if (rise <= EPSILON && std::abs(dx) < 1.f)
+        {
+            m_useGravity = true;
+            m_phase = Phase::OnBlock;
+            m_timer = 0.9f;
+            m_exitDirection = context.playerPosition.x < center ? 1.f : -1.f;
+            m_facingRight = m_exitDirection > 0.f;
+        }
+        break;
+    }
+
+    case Phase::OnBlock:
+        m_velocity.x = 0.f;
+        m_timer -= deltaTime;
+        if (m_timer <= 0.f)
+            m_phase = Phase::Leaving;
+        break;
+
+    case Phase::Leaving:
+        m_velocity.x = m_exitDirection * 125.f;
+        if (m_isGrounded && feet > blockTop + TILE_SIZE)
+        {
+            m_velocity.x = 0.f;
+            m_phase = Phase::Waiting;
+            m_timer = 3.f;
+        }
+        break;
     }
 }
 
@@ -94,28 +137,40 @@ ElecroBab::ElecroBab(const sf::Vector2f spawnPosition, const sf::IntRect zoneTil
     : Enemy(EnemyType::ElecroBab, spawnPosition, zoneTiles, "../assets/png/Electrobab.png", ELECTROBAB_FRAME_SIZE,
             ELECTROBAB_SCALE, "../assets/sounds/Bidybab Jumpscare Sound.mp3",
             std::move(onJumpScareEnd), "../assets/png/ElectroBabJumpScare.png", windowSize,
-            FUNTIME_FREDDY_MOVE_SPEED, false, ENEMY_ANIMATION_FRAME_DURATION),
-      m_baseY(spawnPosition.y)
+            FUNTIME_FREDDY_MOVE_SPEED, false, ENEMY_ANIMATION_FRAME_DURATION)
 {
+}
+
+void ElecroBab::CollideWithWall(const bool hitRightWall)
+{
+    Enemy::CollideWithWall(hitRightWall);
+    m_pauseRemaining = 3.5f;
+    m_charged = false;
+    m_view.SetTint(sf::Color::White);
 }
 
 void ElecroBab::UpdateBehavior(const EnemyContext &context, const float deltaTime)
 {
-    m_phase += deltaTime * 4;
-
-    if (IsPlayerInZone(context.playerPosition))
+    constexpr float warningTime = 1.f;
+    if (m_pauseRemaining > 0.f)
     {
-        const float direction = context.playerPosition.x >= m_position.x ? 1 : -1;
-        m_velocity.x = direction * (m_moveSpeed * 1.3f);
-    }
-    else
-    {
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * m_moveSpeed;
+        if (m_pauseRemaining > warningTime && m_pauseRemaining - deltaTime <= warningTime)
+            m_charged = IsPlayerInZone(context.playerPosition);
+
+        m_pauseRemaining -= deltaTime;
+        m_velocity.x = 0.f;
+        if (m_charged)
+        {
+            const bool flash = std::fmod(m_pauseRemaining, 0.25f) > 0.125f;
+            m_view.SetTint(flash ? sf::Color(255, 170, 30) : sf::Color::White);
+        }
+        return;
     }
 
-    const float targetY = m_baseY + std::sin(m_phase) * 35;
-    m_velocity.y = (targetY - m_position.y) * 5;
+    const float speed = m_charged ? 180.f : 75.f;
+    m_velocity.x = m_facingRight ? speed : -speed;
 }
+
 
 BidyBab::BidyBab(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
                  std::function<void()> onJumpScareEnd, const sf::Vector2u windowSize)
@@ -128,9 +183,10 @@ BidyBab::BidyBab(const sf::Vector2f spawnPosition, const sf::IntRect zoneTiles,
 
 void BidyBab::UpdateBehavior(const EnemyContext &context, float)
 {
-    if (!IsPlayerInZone(context.playerPosition))
+    if (!IsPlayerInZone(context.playerPosition) ||
+        std::abs(context.playerPosition.y - m_position.y) > TILE_SIZE)
     {
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * (m_moveSpeed * 0.6f);
+        m_velocity.x = m_facingRight ? 45.f : -45.f;
         return;
     }
 
@@ -145,7 +201,7 @@ void BidyBab::UpdateBehavior(const EnemyContext &context, float)
     else
     {
         const float direction = dx >= 0 ? 1 : -1;
-        m_velocity.x = direction * m_moveSpeed;
+        m_velocity.x = direction * 75.f;
     }
 }
 
@@ -163,8 +219,8 @@ void FuntimeFoxy::UpdateBehavior(const EnemyContext &context, const float deltaT
     if (!IsPlayerInZone(context.playerPosition))
     {
         m_isDashing = false;
-        m_stateTimer = 1.5;
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * 100.0f;
+        m_stateTimer = 1.2f;
+        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * 55.f;
         return;
     }
 
@@ -179,16 +235,17 @@ void FuntimeFoxy::UpdateBehavior(const EnemyContext &context, const float deltaT
         {
             m_isDashing = true;
             m_dashDirection = m_facingRight ? 1 : -1;
-            m_stateTimer = 0.75;
+            m_stateTimer = 0.55f;
         }
     }
     else
     {
-        m_velocity.x = m_dashDirection * m_moveSpeed;
+        m_velocity.x = m_dashDirection * 190.f;
         if (m_stateTimer <= 0)
         {
             m_isDashing = false;
-            m_stateTimer = 2;
+            m_stateTimer = 2.f;
+            m_velocity.x = 0.f;
         }
     }
 }
@@ -203,24 +260,42 @@ CircusBaby::CircusBaby(const sf::Vector2f spawnPosition, const sf::IntRect zoneT
 {
 }
 
-void CircusBaby::UpdateBehavior(const EnemyContext &context, const float deltaTime)
+void CircusBaby::UpdateBehavior(const EnemyContext &, const float deltaTime)
 {
-    if (!IsPlayerInZone(context.playerPosition))
+    const float center = GetZoneWorldBounds().getCenter().x;
+    const float direction = m_headingRight ? 1.f : -1.f;
+    const float progress = direction * (m_position.x - center);
+
+    if (m_waitRemaining > 0.f)
     {
-        m_velocity.x = (m_facingRight ? 1.0f : -1.0f) * m_moveSpeed;
+        m_waitRemaining -= deltaTime;
+        return;
+    }
+    
+    if (!m_isGrounded)
+    {
         return;
     }
 
-    const float dx = context.playerPosition.x - m_position.x;
-    const float direction = dx >= 0 ? 1 : -1;
-    m_velocity.x = direction * (m_moveSpeed * 1.4f);
-
-    m_lungeTimer -= deltaTime;
-    if (m_lungeTimer <= 0 && m_isGrounded)
+    if (progress > 3.f * TILE_SIZE)
     {
-        m_velocity.y = -500;
-        m_velocity.x = direction * (m_moveSpeed * 2.1f);
+        m_velocity.x = 0.f;
+        m_headingRight = !m_headingRight;
+        m_facingRight = m_headingRight;
+        m_waitRemaining = 2.5f;
+    }
+    else if (progress < -3.f * TILE_SIZE)
+    {
+        m_velocity = {direction * 230.f, -390.f};
         m_isGrounded = false;
-        m_lungeTimer = 2.4;
+    }
+    else if (progress >= TILE_SIZE)
+    {
+        m_velocity = {direction * 285.f, -240.f};
+        m_isGrounded = false;
+    }
+    else
+    {
+        m_velocity.x = direction * 95.f;
     }
 }

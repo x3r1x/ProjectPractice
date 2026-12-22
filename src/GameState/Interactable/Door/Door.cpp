@@ -45,10 +45,8 @@ sf::Vector2f Door::GetRoomPixelSize(const Room room)
 
 void Door::Interact(InteractionContext &context)
 {
-    if (!CanInteract())
-    {
+    if (context.map.KeysMissingFor(m_targetRoom) > 0)
         return;
-    }
 
     if (m_isClosed)
     {

@@ -117,9 +117,9 @@ constexpr double ENNARD_SECONDS_PER_HOUR = 60.0;
 constexpr double ENNARD_NIGHT_DURATION = ENNARD_NIGHT_HOURS * ENNARD_SECONDS_PER_HOUR;
 
 constexpr double ENNARD_INITIAL_POWER = 100.0;
-constexpr double ENNARD_BASE_DRAIN = 0.1;
-constexpr double ENNARD_DOOR_DRAIN = 0.3;
-constexpr double ENNARD_MONITOR_DRAIN = 0.2;
+constexpr double ENNARD_BASE_DRAIN = 0.2;
+constexpr double ENNARD_DOOR_DRAIN = 0.7;
+constexpr double ENNARD_MONITOR_DRAIN = 0.5;
 constexpr int ENNARD_LOW_POWER = 20;
 
 constexpr auto NIGHT_HUD_SIZE = sf::Vector2f(290.f, 76.f);

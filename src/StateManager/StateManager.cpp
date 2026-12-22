@@ -126,7 +126,7 @@ void StateManager::ApplyStateChange()
         m_stateObject = std::make_unique<Game>(
             m_window, [this] { SetGamePaused(false); }, [this] { GoToMenu(); },
             [this] { m_pendingState = AppState::GameLost; },
-            [this](bool survived) { m_pendingState = survived ? AppState::GoodEnding : AppState::BadEnding; });
+            [this](bool goodEnding) { m_pendingState = goodEnding ? AppState::GoodEnding : AppState::BadEnding; });
         break;
     default:
         return;

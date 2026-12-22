@@ -22,12 +22,21 @@ Game::Game(sf::RenderWindow &window, std::function<void()> onContinueGame,
 {
     SpawnEnemiesForCurrentRoom();
 
-    if (m_music.openFromFile("../assets/ost/Night Theme.mp3"))
+    PlayRoomMusic();
+}
+
+void Game::PlayRoomMusic()
+{
+    const auto path = m_currentRoom == Room::Ennard ? "../assets/ost/Ennard Room Theme.mp3"
+                                                    : "../assets/ost/Night Theme.mp3";
+    if (m_music.openFromFile(path))
     {
         m_music.setSpatializationEnabled(false);
         m_music.setLooping(true);
         m_music.play();
     }
+    else
+        std::cerr << "Could not load room music: " << path << '\n';
 }
 
 void Game::SpawnEnemiesForCurrentRoom()
@@ -112,7 +121,10 @@ void Game::Update(const float deltaTime)
 
     if (m_map.GetRoom() != m_currentRoom)
     {
+        const Room previousRoom = m_currentRoom;
         m_currentRoom = m_map.GetRoom();
+        if (previousRoom == Room::Ennard || m_currentRoom == Room::Ennard)
+            PlayRoomMusic();
         SpawnEnemiesForCurrentRoom();
     }
 
@@ -126,9 +138,12 @@ void Game::Update(const float deltaTime)
         ennardRoom->Update(deltaTime, m_audio);
         if (ennardRoom->HasNightEnded())
         {
+            if (m_music.getStatus() != sf::Music::Status::Stopped)
+                m_music.stop();
+
             if (!m_audio.HasActiveGlobalVoice())
             {
-                m_onGameEnd(true);
+                m_onGameEnd(m_map.IsSecretLeverOn());
             }
             
             return;

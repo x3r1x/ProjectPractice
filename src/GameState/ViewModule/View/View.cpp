@@ -193,14 +193,6 @@ void View::DrawEnnardRoom(EnnardRoom &room)
         doorSprite.setScale({bounds.size.x / frameSize.x, bounds.size.y / frameSize.y});
         doorSprite.setPosition(bounds.position);
         m_window.draw(doorSprite);
-
-        if (room.GetThreatenedDoor() == door.GetDoorSide())
-        {
-            sf::RectangleShape warning({bounds.size.x, 3.f});
-            warning.setFillColor(sf::Color::Red);
-            warning.setPosition(bounds.position);
-            m_window.draw(warning);
-        }
     }
 
     const auto bounds = room.GetCameraStand().GetBounds();

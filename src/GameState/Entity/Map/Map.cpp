@@ -82,15 +82,15 @@ void Map::ChangeToMainRoom()
     m_enemySpawns.push_back(
         EnemySpawnInfo{EnemyType::FuntimeFreddy, {2, 8}, sf::IntRect({1, 1}, {5, 9})});
     m_enemySpawns.push_back(
-        EnemySpawnInfo{EnemyType::BonBon, {3, 15}, sf::IntRect({1, 11}, {5, 6})});
+        EnemySpawnInfo{EnemyType::BonBon, {1, 16}, sf::IntRect({1, 11}, {5, 6})});
     m_enemySpawns.push_back(
         EnemySpawnInfo{EnemyType::ElecroBab, {16, 14}, sf::IntRect({14, 11}, {5, 7})});
     m_enemySpawns.push_back(
-        EnemySpawnInfo{EnemyType::BidyBab, {16, 21}, sf::IntRect({14, 18}, {5, 4})});
+        EnemySpawnInfo{EnemyType::BidyBab, {18, 21}, sf::IntRect({14, 18}, {5, 4})});
     m_enemySpawns.push_back(
         EnemySpawnInfo{EnemyType::Balora, {9, 32}, sf::IntRect({5, 25}, {10, 9})});
     m_enemySpawns.push_back(
-        EnemySpawnInfo{EnemyType::FuntimeFoxy, {3, 35}, sf::IntRect({1, 35}, {18, 5})});
+        EnemySpawnInfo{EnemyType::FuntimeFoxy, {3, 35}, sf::IntRect({1, 35}, {18, 2})});
 }
 
 EnnardRoom *Map::GetEnnardRoom() const
@@ -137,8 +137,29 @@ void Map::ChangeToElectricalRoom()
                             "so...\n\n\nCOMING SOON!"));
 }
 
-void Map::ReadRoom(const char *structure)
+int Map::KeysMissingFor(const Room destination) const
 {
+    if (destination != Room::Ennard && destination != Room::Electrical)
+        return 0;
+
+    const char key = destination == Room::Ennard ? 'k' : 's';
+    int missing = 0;
+    for (const Room room : {Room::Main, Room::CircusBaby})
+    {
+        const auto &layout = m_rooms.at(room);
+        missing += static_cast<int>(std::count(layout.begin(), layout.end(), key));
+    }
+    return missing;
+}
+
+bool Map::IsSecretLeverOn() const
+{
+    return m_rooms.at(Room::Electrical).find('V') != std::string::npos;
+}
+
+void Map::ReadRoom()
+{
+    const auto &structure = m_rooms.at(m_room);
     m_grid.assign(m_width * m_height, TileType::Empty);
     constexpr std::string_view markers = "awdm";
     std::map<char, sf::Vector2i> positions;
@@ -216,7 +237,10 @@ void Map::SetTile(const int worldX, const int worldY, const TileType type)
 {
     if (worldX >= 0 && worldY >= 0 && worldX < m_width && worldY < m_height)
     {
-        m_grid[worldY * m_width + worldX] = type;
+        const int index = worldY * m_width + worldX;
+        if (type == TileType::CollectedKey || type == TileType::LeverOn || type == TileType::LeverOff)
+            m_rooms.at(m_room)[index] = TILE_ABBREVIATIONS[static_cast<std::size_t>(type)];
+        m_grid[index] = type;
         m_view.SetGrid(m_grid);
     }
 }
@@ -243,32 +267,27 @@ void Map::ChangeRoom(const Room room)
     m_enemySpawns.clear();
 
     m_room = room;
-    const char *roomStructure = "";
 
     switch (room)
     {
     case Room::Main:
         ChangeToMainRoom();
-        roomStructure = MAIN_ROOM_STRUCTURE;
         break;
     case Room::Ennard:
         ChangeToEnnardRoom();
-        roomStructure = ENNARD_ROOM_STRUCTURE;
         break;
     case Room::CircusBaby:
         ChangeToCircusBabyRoom();
-        roomStructure = CIRCUS_BABY_ROOM_STRUCTURE;
         break;
     case Room::Electrical:
         ChangeToElectricalRoom();
-        roomStructure = ELECTRICAL_ROOM_STRUCTURE;
         break;
     default:
         break;
     }
 
     m_view.SetSize(m_width, m_height);
-    ReadRoom(roomStructure);
+    ReadRoom();
 }
 
 std::vector<sf::FloatRect> Map::GetNearbyCollidableTiles(const sf::FloatRect &bounds) const
