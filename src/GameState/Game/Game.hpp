@@ -46,6 +46,7 @@ class Game : public IState
     std::string m_currentNoteText;
 
     sf::Music m_music;
+    void PlayRoomMusic();
     void SpawnEnemiesForCurrentRoom();
 public:
     explicit Game(sf::RenderWindow &window, std::function<void()> onContinueGame,

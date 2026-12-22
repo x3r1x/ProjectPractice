@@ -127,7 +127,10 @@ void Game::Update(const float deltaTime)
         if (ennardRoom->HasNightEnded())
         {
             if (!m_audio.HasActiveGlobalVoice())
+            {
                 m_onGameEnd(true);
+            }
+            
             return;
         }
         if (ennardRoom->HasEnteredRoom())
@@ -137,8 +140,10 @@ void Game::Update(const float deltaTime)
             m_activeJumpScare->Play();
             return;
         }
+        
         const bool monitorOpen = ennardRoom->GetCameraStand().IsOpen();
         m_monitor->Update(deltaTime, ennardRoom->GetEnnardPosition(), monitorOpen);
+        
         if (monitorOpen)
         {
             m_isFlashlightOn = false;
@@ -148,9 +153,11 @@ void Game::Update(const float deltaTime)
     else
     {
         m_explorationElapsed += deltaTime;
+        
         if (m_explorationElapsed >= EXPLORATION_DURATION)
         {
             m_onGameEnd(false);
+            
             return;
         }
     }
