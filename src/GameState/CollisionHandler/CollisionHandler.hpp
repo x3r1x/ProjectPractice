@@ -19,9 +19,6 @@ class CollisionHandler
 
     IInteractable *m_currentInteractable = nullptr;
 
-    void HandlePlayerMapBumpByX(const std::vector<sf::FloatRect> &collidableTiles) const;
-    void HandlePlayerMapBumpByY(const std::vector<sf::FloatRect> &collidableTiles) const;
-    void HandlePlayerMapBump() const;
     void HandlePlayerMapInteraction();
 
     void HandleEnemyMapCollisionByX(Enemy &enemy,
@@ -33,7 +30,7 @@ public:
     CollisionHandler(Player &player, std::vector<std::unique_ptr<Enemy>> &enemies, Map &map,
                      View &view, GameAudio &audio);
 
-    void HandlePlayerMapCollision();
+    void HandlePlayerMapCollision(sf::Vector2f previousPosition);
     void HandleEnemiesMapCollision() const;
     Enemy *GetCollidingEnemy() const;
     void Interact(bool &isNoteOpen, std::string &noteText);

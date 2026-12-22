@@ -177,8 +177,9 @@ void Game::Update(const float deltaTime)
         }
     }
 
+    const auto previousPosition = m_player.GetPosition();
     EventListener::HandleInput(m_player, deltaTime);
-    m_collisionHandler.HandlePlayerMapCollision();
+    m_collisionHandler.HandlePlayerMapCollision(previousPosition);
 
     const EnemyContext context{m_player.GetPosition(), m_player.GetVelocity()};
     for (auto &enemy : m_enemies)

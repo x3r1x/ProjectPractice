@@ -91,6 +91,7 @@ void Player::Update(const float directionX, const bool shouldSprint, const bool 
         m_isGrounded = false;
     }
 
+    const float initialVerticalSpeed = m_velocity.y;
     if (!m_isGrounded)
     {
         m_velocity.y += PLAYER_GRAVITY * elapsedTime;
@@ -102,7 +103,8 @@ void Player::Update(const float directionX, const bool shouldSprint, const bool 
     }
 
     m_position.x += m_velocity.x * elapsedTime;
-    m_position.y += m_velocity.y * elapsedTime;
+    // Integrate gravity over the frame so three-tile jumps clear the platform at low FPS.
+    m_position.y += (initialVerticalSpeed + m_velocity.y) * 0.5f * elapsedTime;
 
     if (directionX > 0.0f)
     {

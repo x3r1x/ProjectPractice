@@ -4,6 +4,9 @@
 
 #include "CollisionHandler.hpp"
 
+#include <algorithm>
+#include <cmath>
+
 #include "../Entity/Player/Player.hpp"
 #include "../GameConstants.hpp"
 #include "../ViewModule/View/View.hpp"
@@ -15,42 +18,6 @@ CollisionHandler::CollisionHandler(Player &player, std::vector<std::unique_ptr<E
                                    Map &map, View &view, GameAudio &audio)
     : m_player(player), m_enemies(enemies), m_map(map), m_view(view), m_audio(audio)
 {
-}
-
-void CollisionHandler::HandlePlayerMapBumpByX(
-    const std::vector<sf::FloatRect> &collidableTiles) const
-{
-    sf::FloatRect bounds = m_player.GetView().GetBounds();
-    const sf::Vector2f position = m_player.GetPosition();
-    const sf::Vector2f velocity = m_player.GetVelocity();
-
-    bounds.position.y += EPSILON * 5000;
-    bounds.size.y -= EPSILON * 10000;
-
-    for (const auto &tileRect : collidableTiles)
-    {
-        const auto tileType = m_map.GetTile(tileRect.position.x, tileRect.position.y);
-        const auto collisionType = GetCollisionType(tileType);
-
-        if (bounds.findIntersection(tileRect) && collisionType == CollisionType::Bump &&
-            tileType == TileType::Solid)
-        {
-            if (velocity.x > 0)
-            {
-                m_player.SetPosition(
-                    {tileRect.position.x - bounds.size.x / 2 - EPSILON, position.y});
-            }
-            else if (velocity.x < 0)
-            {
-                m_player.SetPosition(
-                    {tileRect.position.x + tileRect.size.x + bounds.size.x / 2 + EPSILON,
-                     position.y});
-            }
-
-            m_player.SetVelocity({0, velocity.y});
-            break;
-        }
-    }
 }
 
 void CollisionHandler::HandleEnemiesMapCollision() const
@@ -77,43 +44,6 @@ Enemy *CollisionHandler::GetCollidingEnemy() const
     }
 
     return nullptr;
-}
-
-void CollisionHandler::HandlePlayerMapBumpByY(
-    const std::vector<sf::FloatRect> &collidableTiles) const
-{
-    m_player.SetGround(false);
-    sf::FloatRect bounds = m_player.GetView().GetBounds();
-    const auto velocity = m_player.GetVelocity();
-    const auto position = m_player.GetPosition();
-
-    bounds.position.x += EPSILON * 5000;
-    bounds.size.x -= EPSILON * 10000;
-
-    for (const auto &tileRect : collidableTiles)
-    {
-        const auto tileType = m_map.GetTile(tileRect.position.x, tileRect.position.y);
-        const auto collisionType = GetCollisionType(tileType);
-
-        if (bounds.findIntersection(tileRect) && collisionType == CollisionType::Bump &&
-            !(tileType == TileType::Platform && velocity.y <= 0))
-        {
-            if (velocity.y > 0)
-            {
-                m_player.SetPosition(
-                    {position.x, tileRect.position.y - bounds.size.y / 2 - EPSILON});
-                m_player.SetGround(true);
-            }
-            else if (velocity.y < 0)
-            {
-                m_player.SetPosition({position.x, tileRect.position.y + tileRect.size.y +
-                                                      bounds.size.y / 2 + EPSILON});
-            }
-
-            m_player.SetVelocity({velocity.x, 0});
-            break;
-        }
-    }
 }
 
 void CollisionHandler::HandleEnemyMapCollisionByX(
@@ -189,14 +119,6 @@ void CollisionHandler::HandleEnemyMapCollisionByY(
     }
 }
 
-void CollisionHandler::HandlePlayerMapBump() const
-{
-    const auto collidableTiles = m_map.GetNearbyCollidableTiles(m_player.GetView().GetBounds());
-
-    HandlePlayerMapBumpByX(collidableTiles);
-    HandlePlayerMapBumpByY(collidableTiles);
-}
-
 void CollisionHandler::HandlePlayerMapInteraction()
 {
     sf::FloatRect bounds = m_player.GetView().GetBounds();
@@ -219,9 +141,67 @@ void CollisionHandler::HandlePlayerMapInteraction()
     }
 }
 
-void CollisionHandler::HandlePlayerMapCollision()
+void CollisionHandler::HandlePlayerMapCollision(const sf::Vector2f previousPosition)
 {
-    HandlePlayerMapBump();
+    auto position = m_player.GetPosition();
+    auto velocity = m_player.GetVelocity();
+    const auto half = m_player.GetView().GetBounds().size / 2.f;
+    const auto delta = position - previousPosition;
+    const sf::Vector2f margin{EPSILON * 2, EPSILON * 2};
+    const sf::Vector2f start{std::min(previousPosition.x, position.x),
+                             std::min(previousPosition.y, position.y)};
+    const sf::Vector2f travel{std::abs(delta.x), std::abs(delta.y)};
+    const auto tiles = m_map.GetNearbyCollidableTiles(
+        {start - half - margin, (half + margin) * 2.f + travel});
+
+    // Resolve walls at the old height so a landing cannot become a side impact.
+    for (const auto &tile : tiles)
+    {
+        const auto end = tile.position + tile.size;
+        if (previousPosition.y + half.y <= tile.position.y ||
+            previousPosition.y - half.y >= end.y ||
+            m_map.GetTile(tile.position.x, tile.position.y) != TileType::Solid)
+            continue;
+
+        if (previousPosition.x + half.x <= tile.position.x && position.x + half.x >= tile.position.x)
+        {
+            position.x = tile.position.x - half.x - EPSILON;
+            velocity.x = 0.f;
+        }
+        else if (previousPosition.x - half.x >= end.x && position.x - half.x <= end.x)
+        {
+            position.x = end.x + half.x + EPSILON;
+            velocity.x = 0.f;
+        }
+    }
+
+    bool grounded = false;
+    for (const auto &tile : tiles)
+    {
+        const auto end = tile.position + tile.size;
+        if (position.x + half.x <= tile.position.x || position.x - half.x >= end.x)
+            continue;
+
+        // One-way platforms support the player only when approached from above.
+        if (delta.y >= 0.f && previousPosition.y + half.y <= tile.position.y &&
+            position.y + half.y + margin.y >= tile.position.y)
+        {
+            position.y = tile.position.y - half.y - EPSILON;
+            velocity.y = 0.f;
+            grounded = true;
+        }
+        else if (delta.y < 0.f && previousPosition.y - half.y >= end.y &&
+                 position.y - half.y <= end.y &&
+                 m_map.GetTile(tile.position.x, tile.position.y) == TileType::Solid)
+        {
+            position.y = end.y + half.y + EPSILON;
+            velocity.y = 0.f;
+        }
+    }
+
+    m_player.SetPosition(position);
+    m_player.SetVelocity(velocity);
+    m_player.SetGround(grounded);
     HandlePlayerMapInteraction();
 }
 

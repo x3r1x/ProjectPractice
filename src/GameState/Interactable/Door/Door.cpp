@@ -61,6 +61,8 @@ void Door::Interact(InteractionContext &context)
     }
 
     context.player.SetPosition(m_spawnPosition);
+    context.player.SetVelocity({});
+    context.player.SetGround(false);
     context.view.SetMapPixelSize(GetRoomPixelSize(m_targetRoom));
     context.map.ChangeRoom(m_targetRoom);
 }
