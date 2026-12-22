@@ -59,6 +59,8 @@ add_executable(app src/main.cpp
         src/GameState/Interactable/Door/Door.hpp
         src/GameState/Interactable/Key/Key.cpp
         src/GameState/Interactable/Key/Key.hpp
+        src/GameState/Interactable/Lever/Lever.cpp
+        src/GameState/Interactable/Lever/Lever.hpp
         src/GameState/Interactable/Note/Note.cpp
         src/GameState/Interactable/Note/Note.hpp
         src/GameState/ViewModule/JumpScare/JumpScare.cpp

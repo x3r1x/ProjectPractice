@@ -68,7 +68,7 @@ void MapView::Draw(sf::RenderWindow &window)
             auto x = static_cast<float>(col * TILE_SIZE);
             auto y = static_cast<float>(row * TILE_SIZE);
 
-            const int tileSetIndex = static_cast<int>(type == TileType::SpecialKey ? TileType::Key : type);
+            const int tileSetIndex = static_cast<int>(type);
             sf::IntRect textureRect({tileSetIndex * TILE_SIZE, 0}, {TILE_SIZE, TILE_SIZE});
 
             m_sprite.setTextureRect(textureRect);

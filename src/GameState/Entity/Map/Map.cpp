@@ -13,6 +13,7 @@
 #include "../../GameConstants.hpp"
 #include "../../Interactable/Door/Door.hpp"
 #include "../../Interactable/Key/Key.hpp"
+#include "../../Interactable/Lever/Lever.hpp"
 #include "../../Interactable/Note/Note.hpp"
 
 // capital letter means that whatever lays inside that tile has been used
@@ -24,7 +25,8 @@
 // s = special key
 // l = left door
 // r = right door
-const std::vector TILE_ABBREVIATIONS = {'.', '#', 'p', 'n', 'N', 'k', 'K', 'l', 'r', 'L', 'R', 's'};
+// v/V = lever off/on. Keep in TileType order.
+constexpr std::string_view TILE_ABBREVIATIONS = ".#pNsvVnkKlrLR";
 
 Map::Map()
 {
@@ -160,6 +162,10 @@ void Map::ReadRoom(const char *structure)
             {
                 m_interactableObjects.push_back(
                     std::make_unique<Key>(sf::Vector2i{i, j}, type == TileType::SpecialKey));
+            }
+            else if (type == TileType::LeverOff || type == TileType::LeverOn)
+            {
+                m_interactableObjects.push_back(std::make_unique<Lever>(sf::Vector2i{i, j}));
             }
         }
     }

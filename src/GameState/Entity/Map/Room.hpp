@@ -76,7 +76,7 @@ constexpr auto CIRCUS_BABY_ROOM_STRUCTURE = "####################"
 
 constexpr auto ELECTRICAL_ROOM_STRUCTURE = "############"
                                            "#.......#..#"
-                                           "#.......#n.#"
+                                           "#v......#n.#"
                                            "#####.####.#"
                                            "#...#......#"
                                            "#.#######.##"
