@@ -30,9 +30,12 @@ public:
     CameraStand &GetCameraStand();
     EnnardPosition GetEnnardPosition() const;
     DoorSide GetThreatenedDoor() const;
+    
     void Update(float elapsedTime, GameAudio &audio);
+    
     bool HasEnteredRoom() const;
     bool HasNightEnded() const;
+    
     double GetElapsedSeconds() const;
     int GetPowerPercent() const;
     int GetUsage() const;

@@ -55,7 +55,9 @@ void Ennard::PlayMovementSound(GameAudio &audio)
 void Ennard::TryMovement(GameAudio &audio)
 {
     if (GenerateRandomNumber(0, ENNARD_MAX_AI) < m_currentAI)
+    {
         Move(audio);
+    }
 }
 
 DoorSide Ennard::GetThreatenedDoor() const
@@ -82,7 +84,7 @@ void Ennard::Move(GameAudio &audio)
         if (roll < movement.probability || &movement == &routes.back())
         {
             m_position = movement.to;
-            std::cout << "Ennard position: " << static_cast<int>(m_position) << std::endl;
+
             const float soundRoll = static_cast<float>(GenerateRandomNumber(0, 100)) / 100.f;
             if (m_isAggressive || soundRoll >= ENNARD_SOUNDLESS_MOVEMENT_PROBABILITY)
                 PlayMovementSound(audio);
@@ -120,8 +122,11 @@ void Ennard::UpdateVoice(float elapsedTime, GameAudio &audio)
 {
     const auto &lines = ENEMY_VOICE_CONFIGS.at(EnemyType::Ennard).lines;
     constexpr auto elizabethIndex = ENNARD_ELIZABETH_FIRST_LINE - 1;
+    
     if (!m_isAggressive && m_nextVoiceLine >= elizabethIndex)
+    {
         return;
+    }
 
     if (m_isAggressive && m_nextVoiceLine <= elizabethIndex && elizabethIndex < lines.size())
     {
@@ -133,7 +138,9 @@ void Ennard::UpdateVoice(float elapsedTime, GameAudio &audio)
     }
 
     if (m_nextVoiceLine >= lines.size() || audio.HasActiveGlobalVoice())
+    {
         return;
+    }
 
     if (m_isVoicePlaying)
     {
@@ -144,7 +151,9 @@ void Ennard::UpdateVoice(float elapsedTime, GameAudio &audio)
     const auto &line = lines[m_nextVoiceLine];
     m_voiceElapsed += elapsedTime;
     if (m_voiceElapsed < line.delayBeforeSeconds)
+    {
         return;
+    }
 
     audio.PlayGlobalVoice(line.path, ENNARD_VOICE_VOLUME);
     m_isVoicePlaying = true;
@@ -155,7 +164,9 @@ void Ennard::UpdateVoice(float elapsedTime, GameAudio &audio)
 void Ennard::EndNight(GameAudio &audio)
 {
     if (m_nightEnded)
+    {
         return;
+    }
 
     m_nightEnded = true;
     audio.PlayGlobalVoice(ENNARD_END_VOICE_PATH, ENNARD_VOICE_VOLUME);

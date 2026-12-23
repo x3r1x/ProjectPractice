@@ -4,12 +4,13 @@
 
 #include "EnnardRoom.hpp"
 
-#include "../../../Audio/GameAudio.hpp"
-
 #include <algorithm>
 #include <cmath>
 
-EnnardRoom::EnnardRoom(sf::Vector2i left, sf::Vector2i front, sf::Vector2i right, sf::Vector2i monitor)
+#include "../../../Audio/GameAudio.hpp"
+
+EnnardRoom::EnnardRoom(sf::Vector2i left, sf::Vector2i front, sf::Vector2i right,
+                       sf::Vector2i monitor)
     : m_doors{{{DoorSide::Left, left}, {DoorSide::Front, front}, {DoorSide::Right, right}}},
       m_cameraStand(monitor)
 {
@@ -42,7 +43,10 @@ int EnnardRoom::CountClosedDoors() const
 int EnnardRoom::GetUsage() const
 {
     if (m_power <= 0.0)
+    {
         return 0;
+    }
+
     return 1 + CountClosedDoors() + (m_cameraStand.IsOpen() ? 1 : 0);
 }
 
@@ -74,16 +78,23 @@ void EnnardRoom::UpdatePower(double elapsedTime, GameAudio &audio)
     {
         m_cameraStand.PowerOff();
         for (auto &door : m_doors)
+        {
             door.PowerOff();
+        }
+
         if (closed > 0)
+        {
             audio.PlayEffect(GameSound::MetalDoor);
+        }
     }
 }
 
 void EnnardRoom::Update(float elapsedTime, GameAudio &audio)
 {
     if (HasNightEnded() || HasEnteredRoom())
+    {
         return;
+    }
 
     const double step = std::min<double>(elapsedTime, ENNARD_NIGHT_DURATION - m_nightElapsed);
     const double previous = m_nightElapsed;
@@ -108,7 +119,8 @@ void EnnardRoom::Update(float elapsedTime, GameAudio &audio)
         m_ennard.SetCurrentAI(ENNARD_SECOND_AI);
 
     const auto side = GetThreatenedDoor();
-    const bool closed = side != DoorSide::NoDoor && m_doors.at(static_cast<std::size_t>(side)).GetIsClosed();
+    const bool closed =
+        side != DoorSide::NoDoor && m_doors.at(static_cast<std::size_t>(side)).GetIsClosed();
     m_ennard.Update(elapsedTime, audio, closed);
 }
 

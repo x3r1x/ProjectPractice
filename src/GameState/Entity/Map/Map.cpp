@@ -8,6 +8,7 @@
 #include <map>
 #include <stdexcept>
 #include <string_view>
+#include <iostream>
 
 #include "../../CollisionHandler/CollisionType.hpp"
 #include "../../GameConstants.hpp"
@@ -25,7 +26,7 @@
 // s = special key
 // l = left door
 // r = right door
-// v/V = lever off/on. Keep in TileType order.
+// v/V = lever off/on.
 constexpr std::string_view TILE_ABBREVIATIONS = ".#pNsvVnkKlrLR";
 
 Map::Map()
@@ -140,15 +141,20 @@ void Map::ChangeToElectricalRoom()
 int Map::KeysMissingFor(const Room destination) const
 {
     if (destination != Room::Ennard && destination != Room::Electrical)
+    {
         return 0;
+    }
 
     const char key = destination == Room::Ennard ? 'k' : 's';
+
     int missing = 0;
+
     for (const Room room : {Room::Main, Room::CircusBaby})
     {
         const auto &layout = m_rooms.at(room);
         missing += static_cast<int>(std::count(layout.begin(), layout.end(), key));
     }
+
     return missing;
 }
 
@@ -161,6 +167,7 @@ void Map::ReadRoom()
 {
     const auto &structure = m_rooms.at(m_room);
     m_grid.assign(m_width * m_height, TileType::Empty);
+    
     constexpr std::string_view markers = "awdm";
     std::map<char, sf::Vector2i> positions;
 
@@ -169,10 +176,14 @@ void Map::ReadRoom()
         for (int j = 0; j < m_height; j++)
         {
             const char symbol = structure[j * m_width + i];
+            
             if (m_room == Room::Ennard && markers.find(symbol) != std::string_view::npos)
             {
                 if (!positions.emplace(symbol, sf::Vector2i{i, j}).second)
-                    throw std::logic_error(std::string("Duplicate Ennard room marker: ") + symbol);
+                {
+                    std::cout << "Duplicate Ennard room marker!" << std::endl;
+                }
+                
                 continue;
             }
 
@@ -196,7 +207,9 @@ void Map::ReadRoom()
         for (const char marker : markers)
         {
             if (positions.count(marker) == 0)
-                throw std::logic_error(std::string("Missing Ennard room marker: ") + marker);
+            { 
+                std::cout << "Missing Ennard room marker!" << std::endl;
+            }
         }
         m_ennardRoom = std::make_unique<EnnardRoom>(positions.at('a'), positions.at('w'),
                                                     positions.at('d'), positions.at('m'));
@@ -238,7 +251,8 @@ void Map::SetTile(const int worldX, const int worldY, const TileType type)
     if (worldX >= 0 && worldY >= 0 && worldX < m_width && worldY < m_height)
     {
         const int index = worldY * m_width + worldX;
-        if (type == TileType::CollectedKey || type == TileType::LeverOn || type == TileType::LeverOff)
+        if (type == TileType::CollectedKey || type == TileType::LeverOn ||
+            type == TileType::LeverOff)
             m_rooms.at(m_room)[index] = TILE_ABBREVIATIONS[static_cast<std::size_t>(type)];
         m_grid[index] = type;
         m_view.SetGrid(m_grid);
