@@ -5,8 +5,8 @@
 #include "SecurityCameraView.hpp"
 
 #include <algorithm>
-#include <iostream>
 #include <cmath>
+#include <iostream>
 #include <random>
 
 #include "../../../utils.hpp"
@@ -16,9 +16,16 @@ namespace
 int GetFrameIndex(std::size_t camera, EnnardPosition position)
 {
     if (position == CAMERA_DISTANT_POSITIONS[camera])
+    {
         return CAMERA_DISTANT_FRAME;
-    if (camera >= CAMERA_FIRST_DOOR_INDEX && position == CAMERA_DOOR_POSITIONS[camera - CAMERA_FIRST_DOOR_INDEX])
+    }
+
+    if (camera >= CAMERA_FIRST_DOOR_INDEX &&
+        position == CAMERA_DOOR_POSITIONS[camera - CAMERA_FIRST_DOOR_INDEX])
+    {
         return CAMERA_DOOR_FRAME;
+    }
+
     return CAMERA_EMPTY_FRAME;
 }
 
@@ -37,26 +44,36 @@ SecurityCameraView::SecurityCameraView(sf::RenderWindow &window)
 {
     InitNoise();
     const auto screen = window.getDefaultView().getSize();
+
     m_mapScale = std::min({screen.x / CAMERA_REFERENCE_SCREEN.x,
                            screen.y / CAMERA_REFERENCE_SCREEN.y, CAMERA_MAX_SCALE});
     const auto origin = screen - (CAMERA_MAP_SIZE + CAMERA_MAP_MARGIN) * m_mapScale;
     m_playerLabel = origin + CAMERA_PLAYER_LABEL_POSITION * m_mapScale;
+
     const auto place = [&](sf::FloatRect &rect)
     {
         rect.position = origin + rect.position * m_mapScale;
         rect.size *= m_mapScale;
     };
+
     for (auto &room : m_rooms)
+    {
         place(room);
+    }
     for (auto &marker : m_markers)
+    {
         place(marker);
+    }
 
     for (std::size_t i = 0; i < m_textures.size(); ++i)
     {
         place(m_buttons[i]);
         const auto path = CAMERA_TEXTURE_PREFIX + std::to_string(i + 1) + CAMERA_TEXTURE_EXTENSION;
+
         if (!m_textures[i].loadFromFile(path))
-            std::cerr << "Could not load camera: " << path << '\n';
+        {
+            std::cerr << "Could not load camera: " << path << std::endl;
+        }
     }
 }
 
@@ -65,6 +82,7 @@ void SecurityCameraView::InitNoise()
     sf::Image image({CAMERA_NOISE_SIZE, CAMERA_NOISE_SIZE});
     std::mt19937 random;
     std::uniform_int_distribution<int> grain(0, 255);
+
     for (unsigned y = 0; y < CAMERA_NOISE_SIZE; ++y)
     {
         for (unsigned x = 0; x < CAMERA_NOISE_SIZE; ++x)
@@ -75,7 +93,9 @@ void SecurityCameraView::InitNoise()
     }
 
     if (!m_noise.loadFromImage(image))
-        std::cerr << "Could not create camera noise texture\n";
+    {
+        std::cerr << "Could not create camera noise texture" << std::endl;
+    }
     m_noise.setRepeated(true);
 }
 
@@ -89,9 +109,13 @@ void SecurityCameraView::Update(float deltaTime, EnnardPosition position, bool i
 
     const int frame = GetFrameIndex(m_selected, position);
     if (!m_wasOpen || frame != m_previousFrame)
+    {
         m_staticRemaining = CAMERA_STATIC_DURATION;
+    }
     else
+    {
         m_staticRemaining = std::max(0.f, m_staticRemaining - deltaTime);
+    }
     m_previousFrame = frame;
     m_wasOpen = true;
 
@@ -112,8 +136,10 @@ void SecurityCameraView::DrawInterference() const
     const auto screen = m_window.getView().getSize();
     const float burst = m_staticRemaining / CAMERA_STATIC_DURATION;
     const float alpha = CAMERA_NOISE_ALPHA + (CAMERA_STATIC_ALPHA - CAMERA_NOISE_ALPHA) * burst;
+    
     const int width = static_cast<int>(std::ceil(screen.x / CAMERA_NOISE_PIXEL_SIZE));
     const int height = static_cast<int>(std::ceil(screen.y / CAMERA_NOISE_PIXEL_SIZE));
+    
     sf::Sprite noise(m_noise, {m_noiseOffset, {width, height}});
     noise.setScale({CAMERA_NOISE_PIXEL_SIZE, CAMERA_NOISE_PIXEL_SIZE});
     noise.setColor({255, 255, 255, static_cast<std::uint8_t>(alpha)});
@@ -144,6 +170,7 @@ void SecurityCameraView::Draw(EnnardPosition position)
     const auto screen = m_window.getView().getSize();
     const auto &texture = m_textures[m_selected];
     const auto frame = GetCameraFrame(m_selected, position, texture.getSize());
+    
     if (frame.size.x > 0 && frame.size.y > 0)
     {
         sf::Sprite feed(texture, frame);
@@ -194,6 +221,7 @@ void SecurityCameraView::DrawMap() const
 
     label.setCharacterSize(static_cast<unsigned>(CAMERA_BUTTON_FONT_SIZE * m_mapScale));
     box.setOutlineThickness(CAMERA_BUTTON_OUTLINE * m_mapScale);
+    
     for (std::size_t i = 0; i < m_buttons.size(); ++i)
     {
         const auto &bounds = m_buttons[i];

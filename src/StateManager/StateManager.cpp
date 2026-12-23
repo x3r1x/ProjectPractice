@@ -12,7 +12,7 @@
 #include "../NewspaperState/NewspaperState.hpp"
 
 StateManager::StateManager()
-    : m_window(sf::RenderWindow(sf::VideoMode::getDesktopMode(), APP_NAME, sf::State::Windowed))
+    : m_window(sf::RenderWindow(sf::VideoMode::getDesktopMode(), APP_NAME, sf::State::Fullscreen))
 {
     m_window.setKeyRepeatEnabled(false);
 
