@@ -59,6 +59,14 @@ void Hud::Draw(sf::RenderWindow &window)
     window.draw(m_staminaBackground);
     window.draw(m_staminaFill);
 
+    const int charge = m_player.GetFlashlightPercent();
+    sf::Text battery(m_noteFont, "FLASHLIGHT  " + std::to_string(charge) + "%", 16);
+    battery.setPosition({20.f, 20.f + HUD_HEIGHT + 6.f});
+    battery.setFillColor(charge <= 20 ? NIGHT_HUD_CRITICAL : NIGHT_HUD_WARNING);
+    battery.setOutlineColor(sf::Color::Black);
+    battery.setOutlineThickness(1.f);
+    window.draw(battery);
+
     if (m_isShowingNote)
     {
         window.draw(m_noteBackground);

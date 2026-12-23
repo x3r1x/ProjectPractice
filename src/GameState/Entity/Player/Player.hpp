@@ -13,6 +13,7 @@ class Player
     sf::Vector2f m_position;
     sf::Vector2f m_velocity;
     float m_stamina;
+    double m_flashlightSeconds;
     int m_keysCount = 0;
     bool m_isSprinting = false;
     bool m_isGrounded = false;
@@ -28,6 +29,8 @@ public:
 
     PlayerView& GetView();
     float GetStamina() const;
+    int GetFlashlightPercent() const;
+    bool UseFlashlight(float elapsedTime);
     int GetKeysCount() const;
     sf::Vector2f GetVelocity() const;
     sf::Vector2f GetPosition() const;

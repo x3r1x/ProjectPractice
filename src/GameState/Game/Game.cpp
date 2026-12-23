@@ -203,7 +203,8 @@ void Game::Update(const float deltaTime)
         enemy->UpdateVoice(m_audio, deltaTime);
     }
 
-    const bool isFlashlightOn = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+    const bool isFlashlightOn = sf::Mouse::isButtonPressed(sf::Mouse::Button::Left) &&
+                                m_player.UseFlashlight(deltaTime);
     if (isFlashlightOn != m_isFlashlightOn)
     {
         m_isFlashlightOn = isFlashlightOn;

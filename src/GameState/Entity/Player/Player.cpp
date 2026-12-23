@@ -4,6 +4,7 @@
 
 #include "Player.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
@@ -13,6 +14,7 @@ Player::Player(): m_view(PLAYER_FRAME_SIZE, PLAYER_SCALE, PLAYER_ANIMATION_FRAME
 {
     m_position = PLAYER_START_POSITION;
     m_stamina = PLAYER_MAX_STAMINA;
+    m_flashlightSeconds = FLASHLIGHT_BATTERY_SECONDS;
 
     m_view.SetPosition(m_position);
 }
@@ -25,6 +27,17 @@ PlayerView &Player::GetView()
 float Player::GetStamina() const
 {
     return m_stamina;
+}
+
+int Player::GetFlashlightPercent() const
+{
+    return static_cast<int>(std::ceil(100.0 * m_flashlightSeconds / FLASHLIGHT_BATTERY_SECONDS));
+}
+
+bool Player::UseFlashlight(const float elapsedTime)
+{
+    m_flashlightSeconds = std::max(0.0, m_flashlightSeconds - elapsedTime);
+    return m_flashlightSeconds > 0.0;
 }
 
 int Player::GetKeysCount() const

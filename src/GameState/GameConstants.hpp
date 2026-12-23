@@ -94,6 +94,7 @@ constexpr float FOG_TRASPARENT_RADIUS = 45;
 constexpr auto FOG_COLOR = sf::Color(45, 45, 55, 255);
 constexpr int FOG_CIRCLE_SEGMENTS = 64;
 
+constexpr double FLASHLIGHT_BATTERY_SECONDS = 30.0;
 constexpr float FLASHLIGHT_ANGLE_DEG = 50;
 constexpr float FLASHLIGHT_TRANSPARENT_ANGLE_DEG = 10;
 constexpr int FLASHLIGHT_RAY_COUNT = 100;
